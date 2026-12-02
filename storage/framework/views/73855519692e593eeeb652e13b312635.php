@@ -27,10 +27,8 @@
 
         </div>
 
-        <form action="<?php echo e(url('/sm-ngos/update')); ?>" method="POST">
-
+        <form action="<?php echo e(url('/update-ngo')); ?>" method="POST">
             <?php echo csrf_field(); ?>
-            <?php echo method_field('PATCH'); ?>
 
             <div class="p-8 space-y-6">
                 <div>

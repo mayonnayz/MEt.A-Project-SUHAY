@@ -250,7 +250,9 @@
                             <input type="text"
                                 id="firstName"
                                 name="first_name"
-                                placeholder="First Name"
+                                placeholder="First Name (max 100 characters)"
+                                maxlength="100"
+                                autocomplete="given-name"
                                 class="w-full outline-none"
                                 required>
                         </div>
@@ -260,7 +262,9 @@
                             <input type="text"
                                 id="lastName"
                                 name="last_name"
-                                placeholder="Last Name"
+                                placeholder="Last Name (max 100 characters)"
+                                maxlength="100"
+                                autocomplete="family-name"
                                 class="w-full outline-none"
                                 required>
                         </div>
@@ -292,22 +296,34 @@
                     </div>
 
 
-                    <div class="signup-field flex items-center border rounded-full px-5 py-3 bg-white shadow-sm w-[650px] mb-3">
-                        <input type="text"
-                            id="address"
-                            name="address"
-                            placeholder="Address"
-                            class="w-full outline-none"
-                            required>
+                    <div class="signup-field w-[650px] mb-3">
+                        <div class="flex items-center border rounded-full px-5 py-3 bg-white shadow-sm">
+                            <input type="text"
+                                id="address"
+                                name="address"
+                                placeholder="Enter Complete Address"
+                                autocomplete="street-address"
+                                class="w-full outline-none"
+                                required>
+                        </div>
+
+                        <p class="text-xs text-gray-400 text-left pl-5 mt-1">
+                            (House/Unit No., Street, Barangay, City/Municipality, Province, ZIP Code)
+                        </p>
                     </div>
 
 
 
                     <div class="signup-field flex items-center border rounded-full px-5 py-3 bg-white shadow-sm w-[650px] mb-3">
+                        <label for="birthdate"
+                            class="text-gray-400 whitespace-nowrap pr-3 mr-3 border-r border-gray-300 cursor-pointer select-none">
+                            Birthday
+                        </label>
+
                         <input type="date"
                             id="birthdate"
                             name="birthdate"
-                            class="w-full outline-none text-gray-500"
+                            class="w-full outline-none text-gray-500 bg-transparent"
                             required>
                     </div>
 
@@ -473,6 +489,26 @@
         });
 
 
+        function restrictNameInput(input) {
+            input.addEventListener('input', function () {
+                const cleaned = this.value
+                    .replace(/[^A-Za-zÑñ\s'-]/g, '')
+                    .slice(0, 100);
+
+                if (cleaned !== this.value) {
+                    const removed = this.value.length - cleaned.length;
+                    const cursor = Math.max(0, this.selectionStart - removed);
+
+                    this.value = cleaned;
+                    this.setSelectionRange(cursor, cursor);
+                }
+            });
+        }
+
+        restrictNameInput(document.getElementById('firstName'));
+        restrictNameInput(document.getElementById('lastName'));
+
+
         const signupForm = document.getElementById('signupForm');
 
         const errorModal = document.getElementById('errorModal');
@@ -498,7 +534,7 @@
             const birthdate = document.getElementById('birthdate').value;
             const contactNumber = document.getElementById('contactNumber').value.trim();
 
-            const nameRegex = /^[A-Za-z\s'-]+$/;
+            const nameRegex = /^[A-Za-zÑñ\s'-]+$/;
 
             if (firstName === '') {
                 event.preventDefault();
@@ -512,6 +548,12 @@
                 return;
             }
 
+            if (firstName.length > 100) {
+                event.preventDefault();
+                showError('First name must not exceed 100 characters.');
+                return;
+            }
+
             if (lastName === '') {
                 event.preventDefault();
                 showError('Please enter your last name.');
@@ -521,6 +563,12 @@
             if (!nameRegex.test(lastName)) {
                 event.preventDefault();
                 showError('Last name should contain letters only.');
+                return;
+            }
+
+            if (lastName.length > 100) {
+                event.preventDefault();
+                showError('Last name must not exceed 100 characters.');
                 return;
             }
 
@@ -552,7 +600,7 @@
 
             if (address === '') {
                 event.preventDefault();
-                showError('Please enter your address.');
+                showError('Please enter your complete address.');
                 return;
             }
 
