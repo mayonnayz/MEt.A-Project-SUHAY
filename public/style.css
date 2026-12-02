@@ -327,7 +327,6 @@ button:hover {
     z-index: 1000;
 }
 
-/* 🔥 HOVER EFFECT */
 .back-btn-fixed:hover {
     background: #1a252f;
     transform: translateY(-2px);
