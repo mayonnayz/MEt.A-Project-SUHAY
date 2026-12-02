@@ -27,10 +27,12 @@
 
         </div>
 
-        <form action="<?php echo e(url('/sm-ngos/update')); ?>" method="POST">
-
+            <form
+                action="<?php echo e(url('/update-ngo')); ?>"
+                method="POST"
+                onsubmit="return confirmEditNgo(event, this)"
+            >            
             <?php echo csrf_field(); ?>
-            <?php echo method_field('PATCH'); ?>
 
             <div class="p-8 space-y-6">
                 <div>
@@ -116,8 +118,8 @@
                 <button
                     type="submit"
                     class="px-7 py-3 rounded-xl font-bold
-                           bg-[#f2c94c] text-[#0e243a]
-                           hover:bg-[#e6bd43] transition"
+                        bg-[#f2c94c] text-[#0e243a]
+                        hover:bg-[#e6bd43] transition"
                 >
                     Save Changes
                 </button>

@@ -217,8 +217,8 @@
 
                                     
                                     <form action="<?php echo e(route('ngo-accounts.archive', $account->id)); ?>"
-                                          method="POST"
-                                          onsubmit="return confirm('Archive this account?')">
+                                        method="POST"
+                                        onsubmit="return confirmArchiveAccount(event, this)">
 
                                         <?php echo csrf_field(); ?>
                                         <?php echo method_field('PATCH'); ?>
@@ -268,7 +268,8 @@
 
 </div>
 
-
+<?php echo $__env->make('components.confirm-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+<?php echo $__env->make('components.confirm-modal-script', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php echo $__env->make('components.logout-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
 
@@ -678,6 +679,31 @@ function closeCsvResultModal() {
 
 
 <script>
+
+    function confirmArchiveAccount(event, form) {
+    event.preventDefault();
+
+    window.showConfirmModal({
+        title: 'Archive Account',
+        message: 'Are you sure you want to archive this account?',
+        confirmText: 'Archive Account',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            form.submit();
+            return true;
+        }
+    });
+
+    return false;
+}
     function openAddAccountModal() {
         const modal = document.getElementById('addAccountModal');
 

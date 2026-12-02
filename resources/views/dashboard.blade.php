@@ -15,20 +15,12 @@
 
     <title>SUHAY - Dashboard</title>
 
-
-    {{-- GOOGLE FONT --}}
-
     <link
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap"
         rel="stylesheet"
     >
 
-
-    {{-- TAILWIND --}}
-
-
     <script src="https://cdn.tailwindcss.com"></script>
-
 
     <style>
 
@@ -44,17 +36,13 @@
 
 <div class="flex min-h-screen">
 
-
     @include('components.nav')
 
-
     <div class="flex-1 min-w-0 p-8">
-
 
         @include('components.header', [
     'title' => 'Dashboard'
 ])
-
 
       <div class="bg-[#0e243a] text-white rounded-2xl p-6 mb-6">
 
@@ -86,26 +74,25 @@
             >
 
                 <p class="text-sm text-gray-500">
-                    Donations
+                    Total Donations
                 </p>
-
 
                 <h2
                     class="text-2xl font-bold
                            text-[#0e243a] mt-2"
                 >
-
-                    ₱{{ number_format($monthlyDonations ?? 0, 2) }}
-
+                    ₱{{ number_format($totalDonations ?? 0, 2) }}
                 </h2>
 
-
                 <p class="text-xs text-gray-400 mt-1">
-                    This Month
+                    Confirmed monetary donations
+                </p>
+
+                <p class="text-xs text-green-600 font-semibold mt-1">
+                    ₱{{ number_format($monthlyDonations ?? 0, 2) }} this month
                 </p>
 
             </div>
-
 
             <div
                 class="bg-white rounded-2xl
@@ -116,7 +103,6 @@
                     Inventory Items
                 </p>
 
-
                 <h2
                     class="text-2xl font-bold
                            text-[#0e243a] mt-2"
@@ -125,7 +111,6 @@
                     {{ $inventoryItems ?? 0 }}
 
                 </h2>
-
 
                 <p class="text-xs text-red-500 mt-1">
 
@@ -146,7 +131,6 @@
                     Active Volunteers
                 </p>
 
-
                 <h2
                     class="text-2xl font-bold
                            text-[#0e243a] mt-2"
@@ -156,13 +140,11 @@
 
                 </h2>
 
-
                 <p class="text-xs text-gray-400 mt-1">
                     Current volunteers
                 </p>
 
             </div>
-
 
             <div
                 class="bg-white rounded-2xl
@@ -173,7 +155,6 @@
                     Pending Applications
                 </p>
 
-
                 <h2
                     class="text-2xl font-bold
                            text-[#0e243a] mt-2"
@@ -183,21 +164,16 @@
 
                 </h2>
 
-
                 <p class="text-xs text-orange-500 mt-1">
                     Requires review
                 </p>
 
             </div>
 
-
         </div>
 
-
-    
 <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
 
-    {{-- HEADER --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
         <div>
             <h2 class="text-lg font-bold text-[#0e243a]">
@@ -218,7 +194,6 @@
         </button>
     </div>
 
-{{-- POST STATUS FILTERS --}}
 <div class="flex flex-wrap items-center gap-2 mb-4">
     <button
         type="button"
@@ -257,7 +232,6 @@
     </button>
 </div>
 
-{{-- EMPTY FILTER STATE --}}
 <div id="updatePostsEmptyState"
      class="hidden rounded-xl border border-dashed border-gray-300 px-4 py-8 text-center">
 
@@ -276,23 +250,17 @@
     </p>
 </div>
 
-    {{-- NGO POSTS --}}
     @forelse(($updatePosts ?? []) as $index => $post)
-    
+
 <div
     class="update-post-item border border-gray-100 rounded-xl p-4 mb-3"
     data-status="{{ (int) $post->status }}"
 >
 
-
-     
-
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
 
-                {{-- POST CONTENT --}}
                 <div class="min-w-0 flex-1">
 
-                    {{-- TITLE AND STATUS --}}
                     <div class="flex flex-wrap items-center gap-2 mb-2">
                         <h3 class="font-semibold text-[#0e243a]">
                             {{ $post->title }}
@@ -313,7 +281,6 @@
                         @endif
                     </div>
 
-                    {{-- POST DATE --}}
                     @if(!empty($post->date_created))
                         <p class="text-xs text-gray-400 mb-3 flex items-center gap-1.5">
                             <svg
@@ -337,8 +304,6 @@
                         </p>
                     @endif
 
-                   
-                    {{-- POST IMAGES --}}
                     @if(!empty($post->images))
                         <div class="w-full max-w-2xl mb-4">
                             <div class="grid grid-cols-2 gap-2">
@@ -358,17 +323,14 @@
                         </div>
                     @endif
 
-                    {{-- POST DESCRIPTION --}}
                     <p class="text-sm text-gray-600 whitespace-pre-line">
                         {{ \Illuminate\Support\Str::limit($post->description, 220) }}
                     </p>
 
                 </div>
 
-                {{-- POST ACTIONS --}}
                 <div class="flex flex-wrap items-center gap-2 sm:justify-end">
 
-                    {{-- PUBLISH / UNPUBLISH --}}
                     @if((int) $post->status === 1)
 
                         <form
@@ -416,8 +378,7 @@
                         </form>
 
                     @endif
-                        
-                    {{-- EDIT POST --}}
+
                     <button
                         type="button"
                         onclick="openEditUpdatePostModal(
@@ -430,8 +391,6 @@
                         Edit
                     </button>
 
-
-                    {{-- ARCHIVE / RESTORE --}}
                     @if((int) $post->status === 2)
 
                         <form
@@ -480,7 +439,6 @@
 
                     @endif
 
-                    {{-- DELETE --}}
                     <form
                         method="POST"
                         action="{{ url('/update-posts/' . $post->id) }}"
@@ -524,9 +482,6 @@
 
     @endforelse
 
-   
-
-{{-- SEE MORE / SEE LESS --}}
 <div id="updatePostsToggleContainer" class="hidden flex justify-center mt-4">
     <button
         type="button"
@@ -555,12 +510,9 @@
     </button>
 </div>
 
-
 </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-
-            {{-- VOLUNTEER APPLICATIONS --}}
 
             <div class="bg-white rounded-2xl shadow-sm p-6">
 
@@ -600,7 +552,6 @@
                         : 0;
                 @endphp
 
-                {{-- PENDING --}}
                 <div class="mb-4">
                     <div class="flex justify-between text-sm mb-2">
                         <span>Pending</span>
@@ -616,7 +567,6 @@
                     </div>
                 </div>
 
-                {{-- APPROVED --}}
                 <div class="mb-4">
                     <div class="flex justify-between text-sm mb-2">
                         <span>Approved</span>
@@ -632,7 +582,6 @@
                     </div>
                 </div>
 
-                {{-- REJECTED --}}
                 <div>
                     <div class="flex justify-between text-sm mb-2">
                         <span>Rejected</span>
@@ -649,9 +598,6 @@
                 </div>
 
             </div>
-
-
-            {{-- UPCOMING EVENTS --}}
 
             <div class="bg-white rounded-2xl shadow-sm p-6">
 
@@ -713,21 +659,11 @@
 
         </div>
 
-
-        {{-- ================================================= --}}
-        {{-- THIRD ROW                                         --}}
-        {{-- ================================================= --}}
-
         <div
             class="grid grid-cols-1
                    lg:grid-cols-2
                    gap-6 mb-6"
         >
-
-
-            {{-- ================================================= --}}
-            {{-- INVENTORY ALERTS                                  --}}
-            {{-- ================================================= --}}
 
             <div
                 class="bg-white rounded-2xl
@@ -748,13 +684,11 @@
                             Inventory Alerts
                         </h2>
 
-
                         <p class="text-sm text-gray-400">
                             Items requiring attention
                         </p>
 
                     </div>
-
 
                     <a
                         href="/inventory-master-list"
@@ -765,10 +699,6 @@
                     </a>
 
                 </div>
-
-
-
-                {{-- REAL INVENTORY ALERTS --}}
 
                 @forelse($inventoryAlerts ?? [] as $item)
 
@@ -791,7 +721,6 @@
 
                             </p>
 
-
                             <p
                                 class="text-xs
                                        text-gray-500"
@@ -804,7 +733,6 @@
                                 remaining
 
                             </p>
-
 
                             <p
                                 class="text-[11px]
@@ -819,7 +747,6 @@
 
                         </div>
 
-
                         <span
                             class="text-xs
                                    font-semibold
@@ -829,7 +756,6 @@
                         </span>
 
                     </div>
-
 
                 @empty
 
@@ -845,14 +771,7 @@
 
                 @endforelse
 
-
             </div>
-
-
-
-            {{-- ================================================= --}}
-            {{-- RECENT ACTIVITY                                   --}}
-            {{-- ================================================= --}}
 
             <div
                 class="bg-white rounded-2xl
@@ -866,15 +785,9 @@
                     Recent Activity
                 </h2>
 
-
-
-                {{-- REAL ACTIVITIES --}}
-
                 @forelse($recentActivities ?? [] as $activity)
 
                     <div class="flex gap-4 mb-5">
-
-                        {{-- ICON --}}
 
                         <div
                             class="
@@ -884,9 +797,9 @@
                                 justify-center
                                 flex-shrink-0
 
-                                @if($activity->title === 'volunteer')
+                                @if($activity->type === 'application')
                                     bg-blue-100
-                                @elseif($activity->title === 'donation')
+                                @elseif($activity->type === 'donation')
                                     bg-green-100
                                 @else
                                     bg-yellow-100
@@ -894,7 +807,7 @@
                             "
                         >
 
-                            @if($activity->title === 'volunteer')
+                            @if($activity->type === 'application')
 
                                 <span
                                     class="text-blue-600"
@@ -902,7 +815,7 @@
                                     V
                                 </span>
 
-                            @elseif($activity->title === 'donation')
+                            @elseif($activity->type === 'donation')
 
                                 <span
                                     class="text-green-600"
@@ -921,10 +834,6 @@
                             @endif
 
                         </div>
-
-
-
-                        {{-- ACTIVITY DETAILS --}}
 
                         <div>
 
@@ -949,7 +858,6 @@
 
                     </div>
 
-
                 @empty
 
                     <div class="py-5 text-center">
@@ -964,21 +872,16 @@
 
                 @endforelse
 
-
             </div>
-
 
         </div>
 
-
     </div>
-
 
 </div>
 
 @include('components.update-post-modal')
 @include('components.edit-post-modal')
-
 
 @include('components.confirm-modal')
 @include('components.logout-modal')

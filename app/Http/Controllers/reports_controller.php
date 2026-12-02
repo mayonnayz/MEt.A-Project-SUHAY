@@ -49,8 +49,6 @@ class reports_controller extends Controller
         ];
     }
 
-
-
     public function index(Request $request)
     {
         if (!session('ngo_id')) {
@@ -59,7 +57,6 @@ class reports_controller extends Controller
 
         return view('reports', $this->buildReport($request) + ['isPdf' => false]);
     }
-
 
     public function download(Request $request)
     {
@@ -80,14 +77,13 @@ class reports_controller extends Controller
             . now('Asia/Manila')->format('Ymd-His') . '.pdf';
 
         try {
-           
+
             return Pdf::loadView('reports', $data + ['useLogo' => true])
                 ->setPaper('a4', 'portrait')
                 ->download($fileName);
         } catch (\Throwable $e) {
-            report($e); 
+            report($e);
 
-          
             return Pdf::loadView('reports', $data + ['useLogo' => false])
                 ->setPaper('a4', 'portrait')
                 ->download($fileName);
@@ -125,7 +121,6 @@ class reports_controller extends Controller
         $sheet->setTitle(Str::limit($sheetTitle, 28, ''));
         $sheet->setShowGridlines(false);
 
-        /* ---------- BRAND HEADER (row 1) ---------- */
         $logoPath = public_path('images/suhayLogo.png');
         $hasLogo  = false;
 
@@ -254,7 +249,6 @@ class reports_controller extends Controller
                     $tone = is_array($cell) ? ($cell['tone'] ?? null) : null;
                     $letter = Coordinate::stringFromColumnIndex($i + 1);
 
-                    // Keep values exactly as shown (e.g. "₱1,200.00", "5.5%", "001")
                     $sheet->setCellValueExplicit("{$letter}{$row}", (string) $text, DataType::TYPE_STRING);
 
                     if ($tone && isset($toneRgb[$tone])) {
@@ -263,7 +257,6 @@ class reports_controller extends Controller
                     }
                 }
 
-               
                 if (($row - $firstBody) % 2 === 1) {
                     $sheet->getStyle("A{$row}:{$lastData}{$row}")->getFill()
                         ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F9FAFB');
@@ -284,7 +277,6 @@ class reports_controller extends Controller
         ]);
         $sheet->getStyle("A{$firstBody}:{$lastData}{$lastBody}")->getFont()->setSize(10);
 
-        
         foreach ($section['rows'] as $ri => $r) {
             foreach ($r as $i => $cell) {
                 $tone = is_array($cell) ? ($cell['tone'] ?? null) : null;
@@ -295,18 +287,15 @@ class reports_controller extends Controller
             }
         }
 
-        
         foreach ($section['right'] as $i) {
             $letter = Coordinate::stringFromColumnIndex($i + 1);
             $sheet->getStyle("{$letter}{$firstBody}:{$letter}{$lastBody}")
                 ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
         }
 
-        
         $sheet->getStyle("A{$headerRow}:{$lastData}{$lastBody}")->getBorders()->getOutline()
             ->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('D1D5DB');
 
-       
         $footerRow = $lastBody + 2;
         $sheet->mergeCells("A{$footerRow}:{$lastBand}{$footerRow}");
         $sheet->setCellValue(
@@ -319,7 +308,6 @@ class reports_controller extends Controller
             ->setVertical(Alignment::VERTICAL_CENTER);
         $sheet->getRowDimension($footerRow)->setRowHeight(24);
 
-        
         for ($i = 0; $i < $colCount; $i++) {
             $letter = Coordinate::stringFromColumnIndex($i + 1);
             $max = mb_strlen((string) $section['columns'][$i]);
@@ -333,7 +321,6 @@ class reports_controller extends Controller
             $sheet->getColumnDimension($letter)->setWidth(min(max($max + 5, 16), 50));
         }
 
-       
         $sheet->freezePane('A' . ($headerRow + 1));
 
         if (!empty($section['rows'])) {
@@ -349,7 +336,6 @@ class reports_controller extends Controller
         $sheet->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd($headerRow, $headerRow);
         $sheet->getPageMargins()->setTop(0.5)->setBottom(0.5)->setLeft(0.4)->setRight(0.4);
 
-        
         $spreadsheet->getProperties()
             ->setCreator('SUHAY')
             ->setTitle('SUHAY - ' . $section['title'])
@@ -358,7 +344,6 @@ class reports_controller extends Controller
         $spreadsheet->setActiveSheetIndex(0);
         $sheet->setSelectedCell('A1');
 
-        
         $fileName = 'SUHAY-' . Str::slug($data['roleLabel']) . '-'
             . Str::slug($sectionKey) . '-'
             . now('Asia/Manila')->format('Ymd-His') . '.xlsx';
@@ -372,8 +357,6 @@ class reports_controller extends Controller
             'Cache-Control'       => 'max-age=0, no-cache, must-revalidate',
         ]);
     }
-
-
 
     private function buildReport(Request $request, ?string $onlySection = null): array
     {
@@ -426,7 +409,6 @@ class reports_controller extends Controller
         ];
     }
 
-
     private function ngoHeadReport(array $c): array
     {
         $inventory = $this->inventory($c);
@@ -465,7 +447,6 @@ class reports_controller extends Controller
         ];
     }
 
-
     private function volunteerManagerReport(array $c): array
     {
         $events  = $this->events($c);
@@ -474,8 +455,6 @@ class reports_controller extends Controller
 
         $accounts = $this->accountMap($allApps);
         $eventMap = $events->keyBy(fn ($e) => (string) ($e['id'] ?? ''));
-
-        
 
         $eventsInRange = $events
             ->filter(fn ($e) => $this->inRange($e['date'] ?? null, $c['from'], $c['to']))
@@ -498,8 +477,6 @@ class reports_controller extends Controller
 
         $activeEvents = $eventsInRange->filter(fn ($e) => ($e['status'] ?? null) == 1)->count();
 
-       
-
         $volRows = $apps
             ->filter(fn ($a) => !empty($a['account_id']))
             ->groupBy(fn ($a) => (string) $a['account_id'])
@@ -518,8 +495,6 @@ class reports_controller extends Controller
             (string) $v['approved'],
             $this->fmtDate($v['last']),
         ])->all();
-
-        
 
         $appRows = $apps
             ->sortByDesc(fn ($a) => $a['application_date'] ?? '')
@@ -585,7 +560,6 @@ class reports_controller extends Controller
         $totalRecords = $donations->count();
         $totalMoney   = $monetary->sum(fn ($d) => $this->amount($d));
 
-
         $typeRows = $donations
             ->groupBy(fn ($d) => $this->pretty($d['type'] ?? null))
             ->map(fn ($g, $type) => [
@@ -603,7 +577,6 @@ class reports_controller extends Controller
             $t['monetary'] ? $this->peso($t['total']) : '—',
             $totalRecords > 0 ? round($t['count'] / $totalRecords * 100, 1) . '%' : '0%',
         ])->all();
-
 
         $donorRows = $monetary
             ->groupBy(fn ($d) => trim((string) ($d['source'] ?? '')) ?: 'Anonymous')
@@ -627,7 +600,6 @@ class reports_controller extends Controller
             ])
             ->all();
 
-
         $logTable = $donations
             ->sortByDesc(fn ($d) => $d['date'] ?? '')
             ->values()
@@ -636,7 +608,7 @@ class reports_controller extends Controller
                 trim((string) ($d['source'] ?? '')) ?: 'Anonymous',
                 $this->pretty($d['type'] ?? null),
                 (string) ($d['description'] ?? '—'),
-                $this->isMonetary($d) ? $this->peso($this->amount($d)) : '—',
+                $this->amountUnit($d),
             ])
             ->all();
 
@@ -671,7 +643,7 @@ class reports_controller extends Controller
                 $this->section(
                     'donation-log',
                     'Donation Log',
-                    ['Date', 'Source', 'Type', 'Description', 'Amount'],
+                    ['Date', 'Source', 'Type', 'Description', 'Amount / Unit'],
                     $logTable,
                     [4],
                     'Every donation in the selected period, newest first',
@@ -818,6 +790,21 @@ class reports_controller extends Controller
     private function amount(array $d): float
     {
         return (float) ($d['amount'] ?? 0);
+    }
+
+    private function amountUnit(array $d): string
+    {
+        if (!isset($d['amount']) || $d['amount'] === '') {
+            return '—';
+        }
+
+        if ($this->isMonetary($d)) {
+            return $this->peso($this->amount($d));
+        }
+
+        $unit = trim((string) ($d['unit'] ?? ''));
+
+        return number_format($this->amount($d), 0) . ($unit !== '' ? ' ' . $unit : '');
     }
 
     private function fmtDate($v): string
