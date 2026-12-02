@@ -1412,16 +1412,47 @@
 
                 <button
                     type="submit"
+                    id="saveMovementButton"
                     class="px-5 py-2.5
-                           rounded-full
-                           bg-[#f2c94c]
-                           hover:bg-[#e5bb35]
-                           text-[#0e243a]
-                           text-sm
-                           font-semibold
-                           transition">
+                        rounded-xl
+                        bg-[#f2c94c]
+                        hover:bg-[#e5bb35]
+                        text-[#0e243a]
+                        text-sm
+                        font-semibold
+                        transition
+                        inline-flex
+                        items-center
+                        justify-center
+                        gap-2">
 
-                    Save Movement
+                    <svg
+                        id="saveMovementSpinner"
+                        class="hidden animate-spin w-4 h-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24">
+
+                        <circle
+                            class="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            stroke-width="4">
+                        </circle>
+
+                        <path
+                            class="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z">
+                        </path>
+
+                    </svg>
+
+                    <span id="saveMovementButtonText">
+                        Save Movement
+                    </span>
 
                 </button>
 

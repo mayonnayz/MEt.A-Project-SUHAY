@@ -507,7 +507,7 @@
                                                 APPROVED
                                             </span>
 
-                                        @elseif($status === '0')
+                                        @elseif($status === '3')
 
                                             <span
                                                 class="px-3 py-1.5

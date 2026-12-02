@@ -70,14 +70,18 @@
                 id="confirmDonationButton"
                 type="button"
                 onclick="confirmDonation()"
-                class="bg-green-500 hover:bg-green-600 text-white px-5 py-2 rounded-full">
+                class="px-7 py-3 rounded-xl font-bold
+                    bg-green-500 text-white
+                    hover:bg-green-600 transition">
                 Confirm
             </button>
 
             <button
                 type="button"
                 onclick="closeModal()"
-                class="bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-2 rounded-full">
+                class="px-7 py-3 rounded-xl font-bold
+                    bg-[#f2c94c] text-[#0e243a]
+                    hover:bg-[#e6bd43] transition">
                 Close
             </button>
 

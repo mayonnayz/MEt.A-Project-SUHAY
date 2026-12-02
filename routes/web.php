@@ -196,24 +196,6 @@ Route::get('/volunteer-page', [event_controller::class, 'volunteerPage'])
     ->name('volunteer.page');
 
 
-/*
-|--------------------------------------------------------------------------
-| SERVICE MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-// Service Management main page
-Route::get('/service-management', [service_management_controller::class, 'volunteers']);
-
-// Volunteers page
-Route::get('/volunteers', [service_management_controller::class, 'volunteers']);
-
-// Deactivate volunteer
-Route::patch(
-    '/volunteers/deactivate/{id}',
-    [service_management_controller::class, 'deactivate']
-);
-
 //application
 
 Route::get('/applications', [application_controller::class, 'applications']);

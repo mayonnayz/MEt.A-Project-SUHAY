@@ -55,14 +55,6 @@
 
         <!-- NAV BUTTONS -->
         <div class="bg-[#0e243a] p-4 rounded-2xl flex gap-4 mb-6 flex-wrap">
-
-            <a
-                href="/service-management"
-                class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold"
-            >
-                Volunteer Lists
-            </a>
-
             <a
                 href="/applications"
                 class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold"

@@ -351,14 +351,7 @@ function prevPage() {
 
 }
 
-
 function deactivateVolunteer(id) {
-
-    if (!confirm('Are you sure you want to deactivate this volunteer?')) {
-        return;
-    }
-
-    console.log('Sending account ID:', id);
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')
         ?.getAttribute('content');
@@ -368,57 +361,48 @@ function deactivateVolunteer(id) {
         return;
     }
 
-    fetch(`/volunteers/deactivate/${id}`, {
+    window.showConfirmModal({
+        title: 'Deactivate Volunteer',
+        message: 'Are you sure you want to deactivate this volunteer?',
+        confirmText: 'Deactivate',
+        cancelText: 'Cancel',
 
-        method: 'PATCH',
+        onConfirm: async () => {
 
-        headers: {
-            'X-CSRF-TOKEN': csrfToken,
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-        },
+            const response = await fetch(`/volunteers/deactivate/${id}`, {
 
-        credentials: 'same-origin'
+                method: 'PATCH',
 
-    })
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
 
-    .then(async response => {
+                credentials: 'same-origin'
 
-        console.log('STATUS:', response.status);
+            });
 
-        const data = await response.json();
+            const data = await response.json();
 
-        console.log('RESPONSE:', data);
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Failed to deactivate volunteer.'
+                );
+            }
 
-        if (!response.ok) {
-            throw new Error(
-                data.message || 'Failed to deactivate volunteer.'
-            );
+            if (!data.success) {
+                throw new Error(
+                    data.message || 'Failed to deactivate volunteer.'
+                );
+            }
+
+            // Successfully deactivated
+            location.reload();
+
+            return true;
         }
-
-        return data;
-
-    })
-
-    .then(data => {
-
-        alert(
-            data.message || 'Volunteer deactivated successfully.'
-        );
-
-        location.reload();
-
-    })
-
-    .catch(error => {
-
-        console.error('ERROR:', error);
-
-        alert(
-            error.message || 'Request failed. Please check the console.'
-        );
-
     });
 
 }

@@ -510,7 +510,46 @@ document.querySelectorAll(
         movementItemIndex++;
 
     }
+document.addEventListener('DOMContentLoaded', function () {
 
+    const movementForm = document.querySelector(
+        '#addMovementModal form'
+    );
+
+    const saveButton = document.getElementById(
+        'saveMovementButton'
+    );
+
+    const spinner = document.getElementById(
+        'saveMovementSpinner'
+    );
+
+    const buttonText = document.getElementById(
+        'saveMovementButtonText'
+    );
+
+    if (!movementForm || !saveButton) return;
+
+    movementForm.addEventListener('submit', function () {
+
+        // Prevent repeated submissions
+        saveButton.disabled = true;
+
+        // Show loading indicator
+        spinner.classList.remove('hidden');
+
+        // Change button text
+        buttonText.textContent = 'Saving...';
+
+        // Update button appearance
+        saveButton.classList.add(
+            'opacity-70',
+            'cursor-not-allowed'
+        );
+
+    });
+
+});
 
     function removeMovementItem(button) {
 

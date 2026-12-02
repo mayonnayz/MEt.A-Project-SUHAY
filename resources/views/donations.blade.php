@@ -226,6 +226,8 @@
 
 @include('components.donation-view-modal')
 @include('components.logout-modal')
+@include('components.confirm-modal')
+@include('components.confirm-modal-script')
 
 <script>
     let currentDonationId = null;
@@ -339,97 +341,95 @@
         }
     }
 
-    // =========================================================
-    // CONFIRM DONATION
-    // =========================================================
 
-    async function confirmDonation() {
-        if (!currentDonationId || !currentDonationRow) {
-            alert('Please select a donation first.');
-            return;
-        }
-
-        const button = document.getElementById('confirmDonationButton');
-        const message = document.getElementById('donationActionMessage');
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-
-        if (!csrfToken) {
-            message.textContent = 'CSRF token is missing. Please refresh the page.';
-            message.className = 'mt-3 text-center text-sm text-red-600';
-            return;
-        }
-
-        if (['Confirmed', 'Rejected'].includes(currentDonationRow.dataset.status)) {
-            message.textContent = 'This donation has already been processed.';
-            message.className = 'mt-3 text-center text-sm text-amber-600';
-            return;
-        }
-
-        if (!window.confirm('Are you sure you want to confirm this donation?')) {
-            return;
-        }
-
-        button.disabled = true;
-        button.textContent = 'Confirming...';
-
-        message.textContent = '';
-        message.className = 'hidden mt-3 text-center text-sm';
-
-        try {
-            const response = await fetch(
-                `/donations/${encodeURIComponent(currentDonationId)}/status`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({
-                        status: 'Confirmed'
-                    })
-                }
-            );
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Failed to confirm donation.');
-            }
-
-            // Update the selected row immediately.
-            currentDonationRow.dataset.status = 'Confirmed';
-
-            const statusBadge = currentDonationRow.querySelector('.donation-status');
-
-            if (statusBadge) {
-                statusBadge.textContent = 'Confirmed';
-                statusBadge.className =
-                    'donation-status px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700';
-            }
-
-            // Update the modal.
-            document.getElementById('modalStatus').textContent = 'Confirmed';
-
-            button.textContent = 'Confirmed';
-
-            message.textContent = result.message || 'Donation confirmed successfully.';
-            message.className = 'mt-3 text-center text-sm text-green-600';
-
-            // Reapply filters in case the row no longer matches.
-            filterDonations();
-
-        } catch (error) {
-            console.error('Confirm donation failed:', error);
-
-            message.textContent = error.message || 'An unexpected error occurred.';
-            message.className = 'mt-3 text-center text-sm text-red-600';
-
-            button.disabled = false;
-            button.textContent = 'Confirm';
-        }
+async function confirmDonation() {
+    if (!currentDonationId || !currentDonationRow) {
+        alert('Please select a donation first.');
+        return;
     }
 
+    if (['Confirmed', 'Rejected'].includes(currentDonationRow.dataset.status)) {
+        const message = document.getElementById('donationActionMessage');
+
+        message.textContent = 'This donation has already been processed.';
+        message.className = 'mt-3 text-center text-sm text-amber-600';
+        return;
+    }
+
+    window.showConfirmModal({
+        title: 'Confirm Donation',
+        message: 'Are you sure you want to confirm this donation?',
+        confirmText: 'Confirm Donation',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+            const button = document.getElementById('confirmDonationButton');
+            const message = document.getElementById('donationActionMessage');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+            if (!csrfToken) {
+                throw new Error('CSRF token is missing. Please refresh the page.');
+            }
+
+            try {
+                const response = await fetch(
+                    `/donations/${encodeURIComponent(currentDonationId)}/status`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({
+                            status: 'Confirmed'
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Failed to confirm donation.');
+                }
+
+                // Update the selected row.
+                currentDonationRow.dataset.status = 'Confirmed';
+
+                const statusBadge = currentDonationRow.querySelector('.donation-status');
+
+                if (statusBadge) {
+                    statusBadge.textContent = 'Confirmed';
+                    statusBadge.className =
+                        'donation-status px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700';
+                }
+
+                // Update the donation details modal.
+                document.getElementById('modalStatus').textContent = 'Confirmed';
+
+                button.disabled = true;
+                button.textContent = 'Confirmed';
+                button.classList.add('opacity-50', 'cursor-not-allowed');
+
+                message.textContent = result.message || 'Donation confirmed successfully.';
+                message.className = 'mt-3 text-center text-sm text-green-600';
+
+                filterDonations();
+
+                return true;
+
+            } catch (error) {
+                console.error('Confirm donation failed:', error);
+
+                message.textContent = error.message || 'An unexpected error occurred.';
+                message.className = 'mt-3 text-center text-sm text-red-600';
+
+                throw error;
+            }
+        }
+    });
+}
     // =========================================================
     // FILTER DONATIONS
     // =========================================================

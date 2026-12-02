@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class application_controller extends Controller
 {
@@ -27,7 +28,8 @@ class application_controller extends Controller
     }
 
    
-public function applications()
+
+public function applications(Request $request)
 {
     $data = $this->supabaseRequest('volunteer_applications', [
         'select' =>
@@ -60,6 +62,7 @@ public function applications()
             ];
         });
 
+    // Get all skills for the filter dropdown.
     $skills = $applications
         ->pluck('skills')
         ->filter()
@@ -70,6 +73,7 @@ public function applications()
         ->sort()
         ->values();
 
+    // Get all events for the filter dropdown.
     $events = $applications
         ->map(fn ($item) => [
             'id' => $item['volunteer_event_id'],
@@ -81,6 +85,7 @@ public function applications()
         ->sortBy('name')
         ->values();
 
+    // Sort applications alphabetically by volunteer name.
     $applications = $applications
         ->sortBy(fn ($item) => strtolower(
             ($item['first_name'] ?? '') . ' ' .
@@ -88,11 +93,25 @@ public function applications()
         ))
         ->values();
 
-    return view('applications', compact(
-        'applications',
-        'skills',
-        'events'
-    ));
+    $perPage = 10;
+    $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+    $paginatedApplications = new LengthAwarePaginator(
+        $applications->forPage($currentPage, $perPage)->values(),
+        $applications->count(),
+        $perPage,
+        $currentPage,
+        [
+            'path' => $request->url(),
+            'query' => $request->query(),
+        ]
+    );
+
+    return view('applications', [
+        'applications' => $paginatedApplications,
+        'skills' => $skills,
+        'events' => $events,
+    ]);
 }
 
 

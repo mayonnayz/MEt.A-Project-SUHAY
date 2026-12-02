@@ -118,11 +118,10 @@
             try {
                 const result = await callback();
 
-                if (result === true || result?.success === true) {
+               if (result === true || result?.success === true) {
 
-                    // Keep modal visible while the browser submits
-                    // the Laravel form and navigates to the response.
-                    return;
+                    confirmBusy = false;
+                    closeConfirmModal();
 
                 } else {
 
