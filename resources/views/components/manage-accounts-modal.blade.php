@@ -49,6 +49,7 @@
                     action="{{ url('/sm-ngos/accounts') }}"
                     method="POST"
                     enctype="multipart/form-data"
+                    onsubmit="return confirmAddAccount(event, this)"
                 >
 
                     @csrf
@@ -204,7 +205,7 @@
                                 <form
                                     action="{{ url('/sm-ngos/accounts/' . $account['id']) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Delete this payment account?')"
+                                    onsubmit="return confirmDeleteAccount(event, this)"
                                 >
                                     @csrf
                                     @method('DELETE')

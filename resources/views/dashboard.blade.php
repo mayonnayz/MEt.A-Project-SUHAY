@@ -45,32 +45,16 @@
 <div class="flex min-h-screen">
 
 
-    {{-- ================================================= --}}
-    {{-- SIDEBAR                                           --}}
-    {{-- ================================================= --}}
-
     @include('components.nav')
 
 
-    {{-- ================================================= --}}
-    {{-- MAIN CONTENT                                      --}}
-    {{-- ================================================= --}}
-
     <div class="flex-1 min-w-0 p-8">
 
-
-        {{-- ================================================= --}}
-        {{-- HEADER                                            --}}
-        {{-- ================================================= --}}
 
         @include('components.header', [
     'title' => 'Dashboard'
 ])
 
-
-        {{-- ================================================= --}}
-        {{-- NGO WELCOME SECTION                                --}}
-        {{-- ================================================= --}}
 
       <div class="bg-[#0e243a] text-white rounded-2xl p-6 mb-6">
 
@@ -89,23 +73,12 @@
 
 </div>
 
-
-
-        {{-- ================================================= --}}
-        {{-- SUMMARY CARDS                                     --}}
-        {{-- ================================================= --}}
-
         <div
             class="grid grid-cols-1
                    sm:grid-cols-2
                    lg:grid-cols-4
                    gap-5 mb-6"
         >
-
-
-            {{-- ================================================= --}}
-            {{-- DONATIONS                                         --}}
-            {{-- ================================================= --}}
 
             <div
                 class="bg-white rounded-2xl
@@ -133,11 +106,6 @@
 
             </div>
 
-
-
-            {{-- ================================================= --}}
-            {{-- INVENTORY                                         --}}
-            {{-- ================================================= --}}
 
             <div
                 class="bg-white rounded-2xl
@@ -169,12 +137,6 @@
 
             </div>
 
-
-
-            {{-- ================================================= --}}
-            {{-- VOLUNTEERS                                        --}}
-            {{-- ================================================= --}}
-
             <div
                 class="bg-white rounded-2xl
                        p-5 shadow-sm"
@@ -201,11 +163,6 @@
 
             </div>
 
-
-
-            {{-- ================================================= --}}
-            {{-- APPLICATIONS                                      --}}
-            {{-- ================================================= --}}
 
             <div
                 class="bg-white rounded-2xl
@@ -236,13 +193,6 @@
 
         </div>
 
-
-     
-
-        
-        {{-- ================================================= --}}
-        {{-- NGO UPDATES                                       --}}
-        {{-- ================================================= --}}
 
     
 <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
@@ -307,6 +257,25 @@
     </button>
 </div>
 
+{{-- EMPTY FILTER STATE --}}
+<div id="updatePostsEmptyState"
+     class="hidden rounded-xl border border-dashed border-gray-300 px-4 py-8 text-center">
+
+    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-yellow-50 text-[#b38720]">
+        <span class="text-2xl">✎</span>
+    </div>
+
+    <p id="updatePostsEmptyTitle"
+       class="font-semibold text-[#0e243a]">
+        No updates yet
+    </p>
+
+    <p id="updatePostsEmptyMessage"
+       class="mt-1 text-sm text-gray-400">
+        Create your first post to share your organization's news.
+    </p>
+</div>
+
     {{-- NGO POSTS --}}
     @forelse(($updatePosts ?? []) as $index => $post)
     
@@ -369,25 +338,25 @@
                     @endif
 
                    
-{{-- POST IMAGES --}}
-@if(!empty($post->images))
-    <div class="w-full max-w-2xl mb-4">
-        <div class="grid grid-cols-2 gap-2">
-            @foreach($post->images as $index => $image)
-                <div class="overflow-hidden rounded-xl bg-gray-100
-                    {{ count($post->images) === 3 && $index === 0 ? 'col-span-2' : '' }}">
-                    <img
-                        src="{{ $image }}"
-                        alt="{{ $post->title }} - Image {{ $index + 1 }}"
-                        loading="lazy"
-                        class="block w-full h-40 sm:h-48 object-cover rounded-xl"
-                        onerror="console.error('Post image failed:', this.src); this.closest('div').classList.add('hidden');"
-                    >
-                </div>
-            @endforeach
-        </div>
-    </div>
-@endif
+                    {{-- POST IMAGES --}}
+                    @if(!empty($post->images))
+                        <div class="w-full max-w-2xl mb-4">
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach($post->images as $index => $image)
+                                    <div class="overflow-hidden rounded-xl bg-gray-100
+                                        {{ count($post->images) === 3 && $index === 0 ? 'col-span-2' : '' }}">
+                                        <img
+                                            src="{{ $image }}"
+                                            alt="{{ $post->title }} - Image {{ $index + 1 }}"
+                                            loading="lazy"
+                                            class="block w-full h-40 sm:h-48 object-cover rounded-xl"
+                                            onerror="console.error('Post image failed:', this.src); this.closest('div').classList.add('hidden');"
+                                        >
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- POST DESCRIPTION --}}
                     <p class="text-sm text-gray-600 whitespace-pre-line">
@@ -588,12 +557,6 @@
 
 
 </div>
-
-
-
-        {{-- ================================================= --}}
-        {{-- SECOND ROW: APPLICATIONS AND EVENTS               --}}
-        {{-- ================================================= --}}
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 

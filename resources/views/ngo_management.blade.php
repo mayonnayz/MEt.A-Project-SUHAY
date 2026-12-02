@@ -21,7 +21,6 @@
     <div class="flex-1 p-8">
         @include('components.header', ['title' => 'NGO Profile'])
 
-        <!-- 🔥 TABS -->
         <div class="bg-[#0e243a] p-4 rounded-2xl flex gap-4 mb-6 flex-wrap">
 
             <!-- DETAILS (ACTIVE) -->
@@ -346,10 +345,12 @@
     </div>
 
 </div>
-
+@include('components.confirm-modal')
 @include('components.logout-modal')
 @include('components.edit-ngo-modal')
 @include('components.manage-accounts-modal')
+
+@include('components.confirm-modal-script')
 
 <script>
 function openEditNgoModal() {
@@ -482,6 +483,86 @@ document.getElementById('manageAccountsModal')
         }
 
     });
+
+function confirmDeleteAccount(event, form) {
+    event.preventDefault();
+
+    window.showConfirmModal({
+        title: 'Delete Payment Account',
+        message: 'Are you sure you want to delete this payment account? This action cannot be undone.',
+        confirmText: 'Delete Account',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            form.submit();
+
+            return true;
+        }
+    });
+
+    return false;
+}
+
+function confirmEditNgo(event, form) {
+    event.preventDefault();
+
+    window.showConfirmModal({
+        title: 'Save Organization Changes',
+        message: 'Are you sure you want to save the changes to your organization details?',
+        confirmText: 'Save Changes',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            form.submit();
+            return true;
+        }
+    });
+
+    return false;
+}
+
+function confirmAddAccount(event, form) {
+    event.preventDefault();
+
+    window.showConfirmModal({
+        title: 'Add Payment Account',
+        message: 'Are you sure you want to add this payment account?',
+        confirmText: 'Add Account',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            // Submit Laravel form
+            form.submit();
+
+            return true;
+        }
+    });
+
+    return false;
+}
 </script>
 
 
