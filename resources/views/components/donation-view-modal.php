@@ -1,8 +1,7 @@
-
 <div id="donationModal"
-     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
 
-    <div class="bg-white w-[420px] rounded-2xl shadow-xl p-6 relative">
+    <div class="bg-white w-[420px] max-w-full max-h-[90vh] overflow-y-auto rounded-2xl shadow-xl p-6 relative">
 
         <div class="flex justify-center">
             <img src="/images/suhayLogo.png" class="h-20" alt="Logo">
@@ -50,6 +49,37 @@
                 <label class="font-medium block mb-1">Source</label>
                 <div id="modalSource"
                      class="w-full border rounded-lg px-3 py-2 bg-gray-100 text-gray-700"></div>
+            </div>
+
+            <div id="modalProofSection" class="hidden">
+                <label class="font-medium block mb-1">Proof of Payment</label>
+
+                <a id="modalProofLink"
+                   href="#"
+                   target="_blank"
+                   rel="noopener"
+                   class="hidden block border rounded-lg overflow-hidden bg-gray-100 hover:opacity-90 transition">
+                    <img id="modalProofImage"
+                         alt="Proof of payment"
+                         class="w-full max-h-64 object-contain">
+                </a>
+
+                <a id="modalProofFile"
+                   href="#"
+                   target="_blank"
+                   rel="noopener"
+                   class="hidden w-full text-center border rounded-lg px-3 py-2 bg-gray-100 text-[#0e243a] font-semibold hover:bg-gray-200 transition">
+                    View Attached File
+                </a>
+
+                <p id="modalProofEmpty"
+                   class="hidden w-full border rounded-lg px-3 py-2 bg-gray-100 text-gray-500 italic">
+                    No proof of payment uploaded.
+                </p>
+
+                <p class="text-xs text-gray-400 mt-1">
+                    Click the image to view it in full size.
+                </p>
             </div>
 
             <div class="flex justify-between items-center">

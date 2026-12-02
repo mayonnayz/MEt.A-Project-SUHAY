@@ -32,7 +32,6 @@ function closeResultModal() {
 
 }
 
-
 function showDonationResult(success, message) {
     closeModal();
 
@@ -92,7 +91,6 @@ function closeLetterModal() {
 
 }
 
-
 function buildDonorName(details) {
 
     if (details.anonymous) {
@@ -106,7 +104,6 @@ function buildDonorName(details) {
 
     return cleaned !== '' ? cleaned : 'Generous Friend';
 }
-
 
 function buildDonationPhrase(details) {
 
@@ -137,7 +134,6 @@ function buildDonationPhrase(details) {
         of <strong>${description}</strong>`;
 }
 
-
 function showAcknowledgmentLetter(details, onContinue) {
     closeLetterModal();
 
@@ -161,15 +157,11 @@ function showAcknowledgmentLetter(details, onContinue) {
     modal.innerHTML = `
         <div class="modal-enter bg-gray-100 w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl">
 
-            <!-- ================= LETTER ================= -->
-
             <div
                 id="donationLetter"
                 class="bg-white"
                 style="font-family: 'Poppins', sans-serif; border-top: 8px solid #f2c94c; padding: 40px 48px;"
             >
-
-                <!-- LOGO -->
 
                 <div style="text-align:center; margin-bottom: 8px;">
 
@@ -188,22 +180,13 @@ function showAcknowledgmentLetter(details, onContinue) {
 
                 </div>
 
-
-                <!-- DATE -->
-
                 <p style="text-align:right; color:#6b7280; font-size: 14px; margin: 24px 0;">
                     ${dateText}
                 </p>
 
-
-                <!-- SALUTATION -->
-
                 <p style="font-size: 18px; color:#0e243a; margin-bottom: 18px;">
                     Dear <strong>${donorName}</strong>,
                 </p>
-
-
-                <!-- BODY -->
 
                 <p style="font-size: 15px; line-height: 1.8; color:#1f2937; margin-bottom: 14px; text-align: justify;">
                     From the bottom of our hearts, thank you for ${donationPhrase}
@@ -231,9 +214,6 @@ function showAcknowledgmentLetter(details, onContinue) {
                     <em>Suhay</em>, side by side, toward a brighter tomorrow.
                 </p>
 
-
-                <!-- SIGN-OFF -->
-
                 <p style="font-size: 15px; color:#1f2937; margin-bottom: 4px;">
                     With heartfelt gratitude,
                 </p>
@@ -247,9 +227,6 @@ function showAcknowledgmentLetter(details, onContinue) {
                 </p>
 
             </div>
-
-
-            <!-- ================= BUTTONS ================= -->
 
             <div class="flex flex-col sm:flex-row justify-end gap-3 p-5 bg-gray-100">
 
@@ -386,9 +363,6 @@ function openModal(id) {
 
         <div class="p-6 md:p-8 relative">
 
-
-            <!-- CLOSE BUTTON -->
-
             <button
                 type="button"
                 onclick="closeModal()"
@@ -396,9 +370,6 @@ function openModal(id) {
             >
                 &times;
             </button>
-
-
-            <!-- NGO HEADER -->
 
             <div class="text-center mb-8">
 
@@ -418,11 +389,6 @@ function openModal(id) {
                 </p>
 
             </div>
-
-
-            <!-- ================================= -->
-            <!-- NGO CONTACT -->
-            <!-- ================================= -->
 
             <div class="grid md:grid-cols-2 gap-6 mb-8 text-sm bg-gray-50 p-5 rounded-xl">
 
@@ -446,7 +412,6 @@ function openModal(id) {
 
                 </div>
 
-
                 <div class="flex flex-col items-center text-center gap-2">
 
                     <div class="flex items-center gap-2 font-semibold text-[#0e243a]">
@@ -469,11 +434,6 @@ function openModal(id) {
 
             </div>
 
-
-            <!-- ================================= -->
-            <!-- ONLINE PAYMENT ACCOUNTS -->
-            <!-- ================================= -->
-
             <div class="mb-8">
 
                 <h3 class="text-xl font-bold text-[#0e243a] mb-4">
@@ -488,17 +448,11 @@ function openModal(id) {
 
             </div>
 
-
-            <!-- ================================= -->
-            <!-- DONATION FORM -->
-            <!-- ================================= -->
-
             <div class="border-2 border-[#0e243a] rounded-2xl p-6">
 
                 <h3 class="text-xl font-bold text-[#0e243a] mb-6">
                     Make a Donation
                 </h3>
-
 
                 <form
                     method="POST"
@@ -513,19 +467,11 @@ function openModal(id) {
                         value="${getCsrfToken()}"
                     >
 
-
-                    <!-- NGO ID -->
-
                     <input
                         type="hidden"
                         name="ngo_id"
                         value="${ngo.id}"
                     >
-
-
-                    <!-- ================================= -->
-                    <!-- ANONYMOUS DONATION -->
-                    <!-- ================================= -->
 
                     <div class="bg-gray-50 rounded-xl p-4 mb-6">
 
@@ -552,11 +498,6 @@ function openModal(id) {
 
                     </div>
 
-
-                    <!-- ================================= -->
-                    <!-- DONOR SOURCE -->
-                    <!-- ================================= -->
-
                     <div class="mb-5">
 
                         <label
@@ -575,11 +516,6 @@ function openModal(id) {
                         >
 
                     </div>
-
-
-                    <!-- ================================= -->
-                    <!-- DONATION TYPE -->
-                    <!-- ================================= -->
 
                     <div class="mb-5">
 
@@ -602,8 +538,6 @@ function openModal(id) {
                                 Select Donation Type
                             </option>
 
-                          
-
                             <option value="ONLINE_MONETARY">
                                 Online Monetary
                             </option>
@@ -619,11 +553,6 @@ function openModal(id) {
                         </select>
 
                     </div>
-
-
-                    <!-- ================================= -->
-                    <!-- DESCRIPTION -->
-                    <!-- ================================= -->
 
                     <div class="mb-5">
 
@@ -644,11 +573,6 @@ function openModal(id) {
                         ></textarea>
 
                     </div>
-
-
-                    <!-- ================================= -->
-                    <!-- AMOUNT -->
-                    <!-- ================================= -->
 
                     <div class="grid md:grid-cols-2 gap-5 mb-5">
 
@@ -673,7 +597,6 @@ function openModal(id) {
 
                         </div>
 
-
                         <div>
 
                             <label
@@ -695,11 +618,6 @@ function openModal(id) {
 
                     </div>
 
-
-                    <!-- ================================= -->
-                    <!-- PROOF OF PAYMENT -->
-                    <!-- ================================= -->
-
                     <div
                         id="proofOfPaymentField"
                         class="mb-6 hidden"
@@ -716,21 +634,29 @@ function openModal(id) {
                             type="file"
                             name="proof_of_payment"
                             id="proof_of_payment"
-                            accept="image/jpeg,image/png,image/jpg,application/pdf"
+                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                            onchange="validateProofFile(this)"
                             class="w-full border rounded-xl px-4 py-3 bg-white"
                         >
 
                         <p class="text-sm text-gray-500 mt-2">
-                            Upload a screenshot or receipt of your online payment.
-                            Accepted files: JPG, JPEG, PNG, PDF.
+                            Upload a screenshot or photo of your online payment receipt.
+                            <span class="font-semibold text-[#0e243a]">Images only: JPG, JPEG, or PNG (max 10MB).</span>
                         </p>
 
+                        <p
+                            id="proofError"
+                            class="hidden text-sm text-red-600 font-medium mt-2"
+                        ></p>
+
+                        <img
+                            id="proofPreview"
+                            src=""
+                            alt="Proof of payment preview"
+                            class="hidden mt-3 max-h-56 rounded-xl border object-contain bg-gray-50"
+                        >
+
                     </div>
-
-
-                    <!-- ================================= -->
-                    <!-- SUBMIT -->
-                    <!-- ================================= -->
 
                     <div class="flex justify-end gap-3">
 
@@ -750,7 +676,6 @@ function openModal(id) {
                         </button>
 
                     </div>
-
 
                 </form>
 
@@ -897,11 +822,55 @@ function updateDonationFields() {
         proofOfPayment.required = false;
         proofOfPayment.value = '';
 
+        validateProofFile(proofOfPayment);
+
         unit.disabled = false;
 
         unit.placeholder =
             'e.g. piece, sack, can';
     }
+}
+
+function validateProofFile(input) {
+
+    const error =
+        document.getElementById('proofError');
+
+    const preview =
+        document.getElementById('proofPreview');
+
+    error.textContent = '';
+    error.classList.add('hidden');
+
+    preview.src = '';
+    preview.classList.add('hidden');
+
+    const file = input.files && input.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    const allowedTypes = ['image/jpeg', 'image/png'];
+    const allowedExtensions = ['jpg', 'jpeg', 'png'];
+    const extension = file.name.split('.').pop().toLowerCase();
+
+    if (!allowedTypes.includes(file.type) || !allowedExtensions.includes(extension)) {
+        input.value = '';
+        error.textContent = 'Only image files (JPG, JPEG, or PNG) can be uploaded. PDF, Excel, and other files are not allowed.';
+        error.classList.remove('hidden');
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        input.value = '';
+        error.textContent = 'The image is too large. Please upload an image under 10MB.';
+        error.classList.remove('hidden');
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove('hidden');
 }
 
 function toggleDonorSource() {
@@ -911,7 +880,6 @@ function toggleDonorSource() {
 
     const source =
         document.getElementById('source');
-
 
     if (anonymous.checked) {
 
@@ -935,11 +903,9 @@ function closeModal() {
     const content =
         document.getElementById('modalContent');
 
-
     content.classList.remove('modal-enter');
 
     content.classList.add('modal-exit');
-
 
     setTimeout(() => {
 
@@ -957,11 +923,9 @@ function openLogoutModal() {
             'logoutModal'
         );
 
-
     if (!modal) {
         return;
     }
-
 
     modal.classList.remove(
         'hidden'
@@ -973,7 +937,6 @@ function openLogoutModal() {
 
 }
 
-
 function closeLogoutModal() {
 
     const modal =
@@ -981,11 +944,9 @@ function closeLogoutModal() {
             'logoutModal'
         );
 
-
     if (!modal) {
         return;
     }
-
 
     modal.classList.add(
         'hidden'

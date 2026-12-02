@@ -22,17 +22,16 @@ class donate_controller extends Controller
             ->get('ngo_profile?select=*');
 
         if (!$ngoResponse->successful()) {
-         
+
         }
 
         $ngos = $ngoResponse->json();
-
 
         $accountResponse = $this->supabase()
             ->get('bank_accounts?select=*');
 
         if (!$accountResponse->successful()) {
-         
+
         }
 
         $bankAccounts = $accountResponse->json();
@@ -88,11 +87,8 @@ class donate_controller extends Controller
         }
         unset($ngo);
 
-
         return view('donate', compact('ngos'));
     }
-
-
 
 public function submitDonation(Request $request)
 {
@@ -104,7 +100,14 @@ public function submitDonation(Request $request)
         'unit' => 'nullable|string|max:100',
         'source' => 'nullable|string|max:255',
         'anonymous' => 'nullable|boolean',
-        'proof_of_payment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+        'proof_of_payment' => 'nullable|file|image|mimes:jpg,jpeg,png|mimetypes:image/jpeg,image/png|max:10240',
+    ], [
+        'proof_of_payment.file' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as proof of payment.',
+        'proof_of_payment.image' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as proof of payment.',
+        'proof_of_payment.mimes' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as proof of payment.',
+        'proof_of_payment.mimetypes' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as proof of payment.',
+        'proof_of_payment.max' => 'The proof of payment image must not be larger than 10MB.',
+        'proof_of_payment.uploaded' => 'The proof of payment failed to upload. Please use a JPG, JPEG, or PNG image under 10MB.',
     ]);
 
     $isAnonymous = $request->boolean('anonymous');
@@ -184,12 +187,11 @@ public function submitDonation(Request $request)
 
     $donationId = $donations[0]['id'];
 
-    // Upload proof of payment for online monetary donations.
     if ($validated['type'] === 'ONLINE_MONETARY') {
 
         $file = $request->file('proof_of_payment');
 
-        $extension = strtolower($file->getClientOriginalExtension());
+        $extension = $file->extension() === 'png' ? 'png' : 'jpg';
 
         $fileName = time()
             . '_donation_'
@@ -277,7 +279,6 @@ public function submitDonation(Request $request)
         }
     }
 
-    // Create NGO-wide notification.
     $notificationData = [
         'title' => 'New Donation Received',
         'message' => 'A new '
@@ -313,6 +314,5 @@ public function submitDonation(Request $request)
         'donation_id' => $donationId,
     ], 200);
 }
-
 
 }

@@ -49,6 +49,7 @@
                     action="<?php echo e(url('/sm-ngos/accounts')); ?>"
                     method="POST"
                     enctype="multipart/form-data"
+                    onsubmit="return confirmAddAccount(event, this)"
                 >
 
                     <?php echo csrf_field(); ?>
@@ -208,7 +209,7 @@
                                 <form
                                     action="<?php echo e(url('/sm-ngos/accounts/' . $account['id'])); ?>"
                                     method="POST"
-                                    onsubmit="return confirm('Delete this payment account?')"
+                                    onsubmit="return confirmDeleteAccount(event, this)"
                                 >
                                     <?php echo csrf_field(); ?>
                                     <?php echo method_field('DELETE'); ?>
