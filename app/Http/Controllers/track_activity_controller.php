@@ -7,104 +7,150 @@ use Illuminate\Support\Facades\Http;
 
 class track_activity_controller extends Controller
 {
-    public function index()
-    {
-        $headers = [
-            'apikey' => env('SUPABASE_SERVICE_KEY'),
-            'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
-        ];
 
-        $baseUrl = env('SUPABASE_URL');
+public function index()
+{
+    // Get the logged-in user's NGO ID.
+    $ngoId = session('ngo_id');
 
-        $assignmentsResponse = Http::withHeaders($headers)
-            ->get($baseUrl . '/rest/v1/volunteer_assignments', [
-                'select' => '*,accounts(id,first_name,last_name)',
-            ]);
+    // Prevent access if the user has no associated NGO.
+    if (!$ngoId) {
+        return redirect('/login')
+            ->with('error', 'Please log in to access volunteer activities.');
+    }
 
+    $headers = [
+        'apikey' => env('SUPABASE_SERVICE_KEY'),
+        'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
+    ];
+
+    $baseUrl = env('SUPABASE_URL');
+
+    // =====================================================
+    // 1. FETCH EVENTS BELONGING TO THE LOGGED-IN NGO
+    // =====================================================
+
+    $eventsResponse = Http::withHeaders($headers)
+        ->get($baseUrl . '/rest/v1/volunteer_events', [
+            'select' => 'id,name,date,ngo_id',
+            'ngo_id' => 'eq.' . $ngoId,
+        ]);
+
+    if ($eventsResponse->failed()) {
+        return back()->with('error', 'Failed to fetch NGO events.');
+    }
+
+    $events = collect($eventsResponse->json() ?? []);
+
+    // Get only the event IDs belonging to this NGO.
+    $eventIds = $events->pluck('id')->all();
+
+    // =====================================================
+    // 2. FETCH ACTIVITIES UNDER THOSE EVENTS
+    // =====================================================
+
+    $activities = collect();
+
+    if (!empty($eventIds)) {
 
         $activitiesResponse = Http::withHeaders($headers)
             ->get($baseUrl . '/rest/v1/volunteer_activities', [
                 'select' => 'id,name,volunteer_event_id',
+                'volunteer_event_id' => 'in.(' . implode(',', $eventIds) . ')',
             ]);
-
-        $eventsResponse = Http::withHeaders($headers)
-            ->get($baseUrl . '/rest/v1/volunteer_events', [
-                'select' => 'id,name,date',
-            ]);
-
-
-        if ($assignmentsResponse->failed()) {
-        }
 
         if ($activitiesResponse->failed()) {
+            return back()->with('error', 'Failed to fetch volunteer activities.');
         }
 
-        if ($eventsResponse->failed()) {
+        $activities = collect($activitiesResponse->json() ?? []);
+    }
+
+    // =====================================================
+    // 3. FETCH ASSIGNMENTS UNDER THOSE ACTIVITIES
+    // =====================================================
+
+    $assignments = collect();
+
+    $activityIds = $activities->pluck('id')->all();
+
+    if (!empty($activityIds)) {
+
+        $assignmentsResponse = Http::withHeaders($headers)
+            ->get($baseUrl . '/rest/v1/volunteer_assignments', [
+                'select' => '*,accounts(id,first_name,last_name)',
+                'activity_id' => 'in.(' . implode(',', $activityIds) . ')',
+            ]);
+
+        if ($assignmentsResponse->failed()) {
+            return back()->with('error', 'Failed to fetch volunteer assignments.');
         }
 
-        $assignments = collect(
-            $assignmentsResponse->json() ?? []
+        $assignments = collect($assignmentsResponse->json() ?? []);
+    }
+
+    // =====================================================
+    // 4. MAP ACTIVITIES AND EVENTS TO ASSIGNMENTS
+    // =====================================================
+
+    $activities = $activities->keyBy('id');
+    $events = $events->keyBy('id');
+
+    $assignments = $assignments->map(function ($item) use (
+        $activities,
+        $events
+    ) {
+
+        $activity = $activities->get(
+            $item['activity_id'] ?? null
         );
 
-        $activities = collect(
-            $activitiesResponse->json() ?? []
-        )->keyBy('id');
+        $event = null;
 
-        $events = collect(
-            $eventsResponse->json() ?? []
-        )->keyBy('id');
-
-        $assignments = $assignments->map(function ($item) use (
-            $activities,
-            $events
-        ) {
-
-            $activity = $activities->get(
-                $item['activity_id'] ?? null
+        if ($activity) {
+            $event = $events->get(
+                $activity['volunteer_event_id'] ?? null
             );
+        }
 
-            $event = null;
+        $item['activity'] = $activity;
+        $item['event'] = $event;
 
-            if ($activity) {
+        return $item;
+    });
 
-                $event = $events->get(
-                    $activity['volunteer_event_id'] ?? null
-                );
+    // =====================================================
+    // 5. GET UNIQUE VOLUNTEERS
+    // =====================================================
 
-            }
+    $volunteers = $assignments
+        ->pluck('accounts')
+        ->filter()
+        ->unique('id')
+        ->values()
+        ->all();
 
-            $item['activity'] = $activity;
+    // =====================================================
+    // 6. RETURN VIEW
+    // =====================================================
 
-            $item['event'] = $event;
+    return view('track_activity', [
 
-            return $item;
+        'assignments' => $assignments,
 
-        });
-
-        $volunteers = $assignments
-            ->pluck('accounts')
-            ->filter()
-            ->unique('id')
+        'events' => $events
             ->values()
-            ->all();
+            ->all(),
 
+        'activities' => $activities
+            ->values()
+            ->all(),
 
-        return view('track_activity', [
+        'volunteers' => $volunteers,
 
-            'assignments' => $assignments,
+    ]);
+}
 
-            'events' => $events
-                ->values()
-                ->all(),
-
-            'activities' => $activities
-                ->values()
-                ->all(),
-
-            'volunteers' => $volunteers,
-
-        ]);
-    }
 
     private function calculateTotalHours($timeIn, $timeOut)
     {
