@@ -95,7 +95,6 @@ class reports_controller extends Controller
         }
     }
 
-<<<<<<< HEAD
     // Downloads ONE card (?section=key) as Excel (.xlsx), respecting the date range
     public function downloadExcel(Request $request)
     {
@@ -384,8 +383,6 @@ class reports_controller extends Controller
     | BUILD REPORT (PICKS CARDS BY ROLE)
     |--------------------------------------------------------------------------
     */
-=======
->>>>>>> 7c34a96c6d5e8c974358f1343a33a5600d8354cd
 
     private function buildReport(Request $request, ?string $onlySection = null): array
     {
