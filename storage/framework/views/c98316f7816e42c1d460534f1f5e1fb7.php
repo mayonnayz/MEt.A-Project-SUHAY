@@ -3,10 +3,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-<<<<<<< HEAD
-    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
-=======
->>>>>>> c054a5b85965e9a955010e362fd96d70a81f418f
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>SUHAY - Volunteer Management</title>
@@ -249,9 +245,6 @@
 
                         </p>
 
-<<<<<<< HEAD
-                       
-=======
                         <p>
                             <span class="font-semibold">
                                 Skills:
@@ -260,7 +253,6 @@
                             <?php echo e($volunteer->skills ?: 'N/A'); ?>
 
                         </p>
->>>>>>> c054a5b85965e9a955010e362fd96d70a81f418f
 
                     </div>
 
@@ -315,15 +307,6 @@
 
 
 
-<<<<<<< HEAD
-<?php echo $__env->make('components.application-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-<?php echo $__env->make('components.logout-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-
-<script src="<?php echo e(asset('js/volunteer-management.js')); ?>"></script>
-
-
-
-=======
 
 
 
@@ -726,6 +709,5 @@ function deactivateVolunteer(id) {
 
 </script>
 
->>>>>>> c054a5b85965e9a955010e362fd96d70a81f418f
 </body>
 </html><?php /**PATH D:\Acads\MEt.A-Project-SUHAY\resources\views/service_management.blade.php ENDPATH**/ ?>

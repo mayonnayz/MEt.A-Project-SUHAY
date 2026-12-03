@@ -279,6 +279,8 @@
 
         </div>
 
+
+        <!-- FOOTER -->
         <div class="border-t px-8 py-5 flex justify-end">
 
             <button

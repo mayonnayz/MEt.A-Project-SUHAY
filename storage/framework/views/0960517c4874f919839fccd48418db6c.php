@@ -36,14 +36,6 @@
                 Members
             </a>
 
-<<<<<<< HEAD
-            <a href="/ngo-accounts"
-               class="bg-[#f2c94c] text-[#0e243a] px-6 py-2 rounded-full font-semibold">
-                Accounts
-            </a>
-
-=======
->>>>>>> c054a5b85965e9a955010e362fd96d70a81f418f
         </div>
 
         <div class="mt-10">

@@ -6,10 +6,7 @@
 
     <meta charset="UTF-8">
 
-    <meta
-        name="csrf-token"
-        content="<?php echo e(csrf_token()); ?>"
-    >
+    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
 
     <meta
         name="viewport"
@@ -18,20 +15,12 @@
 
     <title>SUHAY - Dashboard</title>
 
-
-    
-
     <link
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap"
         rel="stylesheet"
     >
 
-
-    
-
-
     <script src="https://cdn.tailwindcss.com"></script>
-
 
     <style>
 
@@ -47,33 +36,13 @@
 
 <div class="flex min-h-screen">
 
-
-    
-    
-    
-
     <?php echo $__env->make('components.nav', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-
-    
-    
-    
-
     <div class="flex-1 min-w-0 p-8">
-
-
-        
-        
-        
 
         <?php echo $__env->make('components.header', [
     'title' => 'Dashboard'
 ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-
-
-        
-        
-        
 
       <div class="bg-[#0e243a] text-white rounded-2xl p-6 mb-6">
 
@@ -93,12 +62,6 @@
 
 </div>
 
-
-
-        
-        
-        
-
         <div
             class="grid grid-cols-1
                    sm:grid-cols-2
@@ -106,43 +69,32 @@
                    gap-5 mb-6"
         >
 
-
-            
-            
-            
-
             <div
                 class="bg-white rounded-2xl
                        p-5 shadow-sm"
             >
 
                 <p class="text-sm text-gray-500">
-                    Donations
+                    Total Donations
                 </p>
-
 
                 <h2
                     class="text-2xl font-bold
                            text-[#0e243a] mt-2"
                 >
-
-                    ₱<?php echo e(number_format($monthlyDonations ?? 0, 2)); ?>
-
+                    ₱<?php echo e(number_format($totalDonations ?? 0, 2)); ?>
 
                 </h2>
 
-
                 <p class="text-xs text-gray-400 mt-1">
-                    This Month
+                    Confirmed monetary donations
+                </p>
+
+                <p class="text-xs text-green-600 font-semibold mt-1">
+                    ₱<?php echo e(number_format($monthlyDonations ?? 0, 2)); ?> this month
                 </p>
 
             </div>
-
-
-
-            
-            
-            
 
             <div
                 class="bg-white rounded-2xl
@@ -153,7 +105,6 @@
                     Inventory Items
                 </p>
 
-
                 <h2
                     class="text-2xl font-bold
                            text-[#0e243a] mt-2"
@@ -163,7 +114,6 @@
 
 
                 </h2>
-
 
                 <p class="text-xs text-red-500 mt-1">
 
@@ -176,12 +126,6 @@
 
             </div>
 
-
-
-            
-            
-            
-
             <div
                 class="bg-white rounded-2xl
                        p-5 shadow-sm"
@@ -190,7 +134,6 @@
                 <p class="text-sm text-gray-500">
                     Active Volunteers
                 </p>
-
 
                 <h2
                     class="text-2xl font-bold
@@ -202,18 +145,11 @@
 
                 </h2>
 
-
                 <p class="text-xs text-gray-400 mt-1">
                     Current volunteers
                 </p>
 
             </div>
-
-
-
-            
-            
-            
 
             <div
                 class="bg-white rounded-2xl
@@ -223,7 +159,6 @@
                 <p class="text-sm text-gray-500">
                     Pending Applications
                 </p>
-
 
                 <h2
                     class="text-2xl font-bold
@@ -235,28 +170,16 @@
 
                 </h2>
 
-
                 <p class="text-xs text-orange-500 mt-1">
                     Requires review
                 </p>
 
             </div>
 
-
         </div>
 
-
-     
-
-        
-        
-        
-        
-
-    
 <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
 
-    
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
         <div>
             <h2 class="text-lg font-bold text-[#0e243a]">
@@ -276,7 +199,6 @@
             Create Post
         </button>
     </div>
-
 
 <div class="flex flex-wrap items-center gap-2 mb-4">
     <button
@@ -316,23 +238,35 @@
     </button>
 </div>
 
-    
+<div id="updatePostsEmptyState"
+     class="hidden rounded-xl border border-dashed border-gray-300 px-4 py-8 text-center">
+
+    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-yellow-50 text-[#b38720]">
+        <span class="text-2xl">✎</span>
+    </div>
+
+    <p id="updatePostsEmptyTitle"
+       class="font-semibold text-[#0e243a]">
+        No updates yet
+    </p>
+
+    <p id="updatePostsEmptyMessage"
+       class="mt-1 text-sm text-gray-400">
+        Create your first post to share your organization's news.
+    </p>
+</div>
+
     <?php $__empty_1 = true; $__currentLoopData = ($updatePosts ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $post): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-    
+
 <div
     class="update-post-item border border-gray-100 rounded-xl p-4 mb-3"
     data-status="<?php echo e((int) $post->status); ?>"
 >
 
-
-     
-
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
 
-                
                 <div class="min-w-0 flex-1">
 
-                    
                     <div class="flex flex-wrap items-center gap-2 mb-2">
                         <h3 class="font-semibold text-[#0e243a]">
                             <?php echo e($post->title); ?>
@@ -354,7 +288,6 @@
                         <?php endif; ?>
                     </div>
 
-                    
                     <?php if(!empty($post->date_created)): ?>
                         <p class="text-xs text-gray-400 mb-3 flex items-center gap-1.5">
                             <svg
@@ -379,28 +312,25 @@
                         </p>
                     <?php endif; ?>
 
-                   
+                    <?php if(!empty($post->images)): ?>
+                        <div class="w-full max-w-2xl mb-4">
+                            <div class="grid grid-cols-2 gap-2">
+                                <?php $__currentLoopData = $post->images; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $image): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <div class="overflow-hidden rounded-xl bg-gray-100
+                                        <?php echo e(count($post->images) === 3 && $index === 0 ? 'col-span-2' : ''); ?>">
+                                        <img
+                                            src="<?php echo e($image); ?>"
+                                            alt="<?php echo e($post->title); ?> - Image <?php echo e($index + 1); ?>"
+                                            loading="lazy"
+                                            class="block w-full h-40 sm:h-48 object-cover rounded-xl"
+                                            onerror="console.error('Post image failed:', this.src); this.closest('div').classList.add('hidden');"
+                                        >
+                                    </div>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
-<?php if(!empty($post->images)): ?>
-    <div class="w-full max-w-2xl mb-4">
-        <div class="grid grid-cols-2 gap-2">
-            <?php $__currentLoopData = $post->images; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $image): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <div class="overflow-hidden rounded-xl bg-gray-100
-                    <?php echo e(count($post->images) === 3 && $index === 0 ? 'col-span-2' : ''); ?>">
-                    <img
-                        src="<?php echo e($image); ?>"
-                        alt="<?php echo e($post->title); ?> - Image <?php echo e($index + 1); ?>"
-                        loading="lazy"
-                        class="block w-full h-40 sm:h-48 object-cover rounded-xl"
-                        onerror="console.error('Post image failed:', this.src); this.closest('div').classList.add('hidden');"
-                    >
-                </div>
-            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </div>
-    </div>
-<?php endif; ?>
-
-                    
                     <p class="text-sm text-gray-600 whitespace-pre-line">
                         <?php echo e(\Illuminate\Support\Str::limit($post->description, 220)); ?>
 
@@ -408,10 +338,8 @@
 
                 </div>
 
-                
                 <div class="flex flex-wrap items-center gap-2 sm:justify-end">
 
-                    
                     <?php if((int) $post->status === 1): ?>
 
                         <form
@@ -459,8 +387,7 @@
                         </form>
 
                     <?php endif; ?>
-                        
-                    
+
                     <button
                         type="button"
                         onclick="openEditUpdatePostModal(
@@ -474,8 +401,6 @@
                         Edit
                     </button>
 
-
-                    
                     <?php if((int) $post->status === 2): ?>
 
                         <form
@@ -524,7 +449,6 @@
 
                     <?php endif; ?>
 
-                    
                     <form
                         method="POST"
                         action="<?php echo e(url('/update-posts/' . $post->id)); ?>"
@@ -568,9 +492,6 @@
 
     <?php endif; ?>
 
-   
-
-
 <div id="updatePostsToggleContainer" class="hidden flex justify-center mt-4">
     <button
         type="button"
@@ -599,18 +520,9 @@
     </button>
 </div>
 
-
 </div>
 
-
-
-        
-        
-        
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-
-            
 
             <div class="bg-white rounded-2xl shadow-sm p-6">
 
@@ -650,7 +562,6 @@
                         : 0;
                 ?>
 
-                
                 <div class="mb-4">
                     <div class="flex justify-between text-sm mb-2">
                         <span>Pending</span>
@@ -667,7 +578,6 @@
                     </div>
                 </div>
 
-                
                 <div class="mb-4">
                     <div class="flex justify-between text-sm mb-2">
                         <span>Approved</span>
@@ -684,7 +594,6 @@
                     </div>
                 </div>
 
-                
                 <div>
                     <div class="flex justify-between text-sm mb-2">
                         <span>Rejected</span>
@@ -702,9 +611,6 @@
                 </div>
 
             </div>
-
-
-            
 
             <div class="bg-white rounded-2xl shadow-sm p-6">
 
@@ -770,21 +676,11 @@
 
         </div>
 
-
-        
-        
-        
-
         <div
             class="grid grid-cols-1
                    lg:grid-cols-2
                    gap-6 mb-6"
         >
-
-
-            
-            
-            
 
             <div
                 class="bg-white rounded-2xl
@@ -805,13 +701,11 @@
                             Inventory Alerts
                         </h2>
 
-
                         <p class="text-sm text-gray-400">
                             Items requiring attention
                         </p>
 
                     </div>
-
 
                     <a
                         href="/inventory-master-list"
@@ -822,10 +716,6 @@
                     </a>
 
                 </div>
-
-
-
-                
 
                 <?php $__empty_1 = true; $__currentLoopData = $inventoryAlerts ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
 
@@ -849,7 +739,6 @@
 
                             </p>
 
-
                             <p
                                 class="text-xs
                                        text-gray-500"
@@ -865,7 +754,6 @@
 
                             </p>
 
-
                             <p
                                 class="text-[11px]
                                        text-gray-400 mt-1"
@@ -880,7 +768,6 @@
 
                         </div>
 
-
                         <span
                             class="text-xs
                                    font-semibold
@@ -890,7 +777,6 @@
                         </span>
 
                     </div>
-
 
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
 
@@ -906,14 +792,7 @@
 
                 <?php endif; ?>
 
-
             </div>
-
-
-
-            
-            
-            
 
             <div
                 class="bg-white rounded-2xl
@@ -927,15 +806,9 @@
                     Recent Activity
                 </h2>
 
-
-
-                
-
                 <?php $__empty_1 = true; $__currentLoopData = $recentActivities ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $activity): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
 
                     <div class="flex gap-4 mb-5">
-
-                        
 
                         <div
                             class="
@@ -945,9 +818,9 @@
                                 justify-center
                                 flex-shrink-0
 
-                                <?php if($activity->title === 'volunteer'): ?>
+                                <?php if($activity->type === 'application'): ?>
                                     bg-blue-100
-                                <?php elseif($activity->title === 'donation'): ?>
+                                <?php elseif($activity->type === 'donation'): ?>
                                     bg-green-100
                                 <?php else: ?>
                                     bg-yellow-100
@@ -955,7 +828,7 @@
                             "
                         >
 
-                            <?php if($activity->title === 'volunteer'): ?>
+                            <?php if($activity->type === 'application'): ?>
 
                                 <span
                                     class="text-blue-600"
@@ -963,7 +836,7 @@
                                     V
                                 </span>
 
-                            <?php elseif($activity->title === 'donation'): ?>
+                            <?php elseif($activity->type === 'donation'): ?>
 
                                 <span
                                     class="text-green-600"
@@ -982,10 +855,6 @@
                             <?php endif; ?>
 
                         </div>
-
-
-
-                        
 
                         <div>
 
@@ -1012,7 +881,6 @@
 
                     </div>
 
-
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
 
                     <div class="py-5 text-center">
@@ -1027,21 +895,16 @@
 
                 <?php endif; ?>
 
-
             </div>
-
 
         </div>
 
-
     </div>
-
 
 </div>
 
 <?php echo $__env->make('components.update-post-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php echo $__env->make('components.edit-post-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-
 
 <?php echo $__env->make('components.confirm-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php echo $__env->make('components.logout-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
@@ -1050,5 +913,4 @@
 
 <script src="<?php echo e(asset('js/dashboard.js')); ?>"></script>
 </body>
-</html>
-<?php /**PATH D:\Acads\MEt.A-Project-SUHAY\resources\views/dashboard.blade.php ENDPATH**/ ?>
+</html><?php /**PATH D:\Acads\MEt.A-Project-SUHAY\resources\views/dashboard.blade.php ENDPATH**/ ?>
