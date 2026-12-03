@@ -17,10 +17,11 @@
 
         </div>
 
-        <form id="logActivityForm"
-              action="/track-activity/store"
-              method="POST"
-              class="space-y-4">
+   <form id="logActivityForm"
+      action="/track-activity/store"
+      method="POST"
+      class="space-y-4"
+      onsubmit="return confirmLogActivity(event)">
 
             @csrf
 

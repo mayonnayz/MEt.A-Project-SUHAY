@@ -212,8 +212,8 @@
 
                                     {{-- ARCHIVE --}}
                                     <form action="{{ route('ngo-accounts.archive', $account->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Archive this account?')">
+                                        method="POST"
+                                        onsubmit="return confirmArchiveAccount(event, this)">
 
                                         @csrf
                                         @method('PATCH')
@@ -263,7 +263,8 @@
 
 </div>
 
-
+@include('components.confirm-modal')
+@include('components.confirm-modal-script')
 @include('components.logout-modal')
 
 
@@ -666,6 +667,31 @@ function closeCsvResultModal() {
 
 
 <script>
+
+    function confirmArchiveAccount(event, form) {
+    event.preventDefault();
+
+    window.showConfirmModal({
+        title: 'Archive Account',
+        message: 'Are you sure you want to archive this account?',
+        confirmText: 'Archive Account',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            form.submit();
+            return true;
+        }
+    });
+
+    return false;
+}
     function openAddAccountModal() {
         const modal = document.getElementById('addAccountModal');
 

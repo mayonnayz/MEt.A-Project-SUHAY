@@ -4,6 +4,7 @@
 
     </h1>
 
+<<<<<<< HEAD
     <div class="flex items-center gap-5">
         <div class="relative" id="notificationContainer">
             <button
@@ -534,3 +535,14 @@ deleteButton.addEventListener('click', event => {
 </script>
 
 <?php /**PATH D:\Acads\MEt.A-Project-SUHAY\resources\views/components/header.blade.php ENDPATH**/ ?>
+=======
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gray-300 rounded-full"></div>
+
+        <p class="text-[#0e243a]">
+            <?php echo e(session('user_name', 'Guest')); ?>
+
+        </p>
+    </div>
+</div><?php /**PATH D:\Acads\MEt.A-Project-SUHAY\resources\views/components/header.blade.php ENDPATH**/ ?>
+>>>>>>> c054a5b85965e9a955010e362fd96d70a81f418f

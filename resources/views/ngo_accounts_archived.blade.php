@@ -247,19 +247,15 @@
                                 <td class="px-5 py-3.5">
 
                                     <form action="{{ route('ngo-accounts.restore', $account->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Restore this account?')">
+                                        method="POST"
+                                        onsubmit="return confirmRestoreAccount(event, this)">
 
                                         @csrf
-
                                         @method('PATCH')
-
 
                                         <button type="submit"
                                                 class="bg-[#f2c94c] text-[#0e243a] px-4 py-2 rounded-lg font-semibold text-sm">
-
                                             Restore
-
                                         </button>
 
                                     </form>
@@ -298,11 +294,37 @@
 
 </div>
 
-
+@include('components.confirm-modal')
+@include('components.confirm-modal-script')
 @include('components.logout-modal')
 
 
 <script>
+
+    function confirmRestoreAccount(event, form) {
+    event.preventDefault();
+
+    window.showConfirmModal({
+        title: 'Restore Account',
+        message: 'Are you sure you want to restore this account? It will appear again in your active accounts.',
+        confirmText: 'Restore Account',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            form.submit();
+            return true;
+        }
+    });
+
+    return false;
+}
 
 function openLogoutModal() {
 

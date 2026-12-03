@@ -1,4 +1,48 @@
+
+// =========================================================
+// CONFIRM SAVE ACTIVITY
+// =========================================================
+function confirmLogActivity(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById("logActivityForm");
+
+    if (!form) {
+        console.error("Log Activity form not found.");
+        return false;
+    }
+
+    // Validate before showing the confirmation modal.
+    if (!form.reportValidity()) {
+        return false;
+    }
+
+    showConfirmModal({
+        title: "Save Activity",
+        message: "Are you sure you want to save this volunteer activity record?",
+        confirmText: "Yes, Save",
+        cancelText: "Cancel",
+
+        onConfirm: async () => {
+            HTMLFormElement.prototype.submit.call(form);
+            return true;
+        }
+    });
+
+    return false;
+}
+
+
+// =========================================================
+// TRACK ACTIVITY
+// =========================================================
 document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================================
+    // ELEMENT REFERENCES
+    // =====================================================
+
     const modal = document.getElementById("logActivityModal");
     const form = document.getElementById("logActivityForm");
 
@@ -9,8 +53,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const assignmentId = document.getElementById("activityAssignmentId");
     const volunteerSelect = document.getElementById("activityVolunteer");
     const activitySelect = document.getElementById("activitySelect");
+
     const timeInInput = document.getElementById("activityTimeIn");
     const timeOutInput = document.getElementById("activityTimeOut");
+
     const statusSelect = document.getElementById("activityStatus");
 
     const eventFilter = document.getElementById("activityFilter");
@@ -18,11 +64,57 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const eventInput = document.getElementById("activityEvent");
 
+
+    // =====================================================
+    // TOAST NOTIFICATION
+    // =====================================================
+
+    function showTrackActivityToast(message, type = "success") {
+
+        const toast = document.createElement("div");
+
+        toast.className = `
+            fixed top-5 right-5 z-[200]
+            px-6 py-3 rounded-xl shadow-lg
+            text-white font-semibold
+            transition-opacity duration-500
+            ${type === "success" ? "bg-green-500" : "bg-red-500"}
+        `;
+
+        toast.textContent = message;
+
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+
+            toast.style.opacity = "0";
+
+            setTimeout(() => {
+                toast.remove();
+            }, 500);
+
+        }, 3000);
+    }
+
+
+    // =====================================================
+    // OPEN ADD ACTIVITY MODAL
+    // =====================================================
+
     window.openLogActivityModal = function () {
+
+        if (!form || !modal) {
+            console.error("Log Activity modal or form not found.");
+            return;
+        }
+
         form.reset();
+
         assignmentId.value = "";
+
         modalTitle.textContent = "Log Volunteer Activity";
         submitButton.textContent = "Save";
+
         form.dataset.mode = "add";
         form.action = "/track-activity/store";
 
@@ -40,110 +132,94 @@ document.addEventListener("DOMContentLoaded", function () {
         timeInInput.value = "";
         timeOutInput.value = "";
 
-        const message =
-            document.getElementById("timeDisabledMessage");
+        const message = document.getElementById("timeDisabledMessage");
 
         if (message) {
             message.textContent =
                 "Time In and Time Out will be available on the event date.";
         }
+
         modal.classList.remove("hidden");
         modal.classList.add("flex");
     };
 
+
+    // =====================================================
+    // OPEN EDIT ACTIVITY MODAL
+    // =====================================================
+
     window.openEditActivityModal = function (row) {
-        const rowAssignmentId =
-            row.dataset.assignmentId;
 
-        const rowAccountId =
-            row.dataset.accountId;
+        if (!row || !form || !modal) {
+            console.error("Unable to open Edit Activity modal.");
+            return;
+        }
 
-        const rowActivityId =
-            row.dataset.activityId;
+        const rowAssignmentId = row.dataset.assignmentId;
+        const rowAccountId = row.dataset.accountId;
+        const rowActivityId = row.dataset.activityId;
 
-        const rowEvent =
-            row.dataset.event;
+        const rowEvent = row.dataset.event;
+        const rowEventDate = row.dataset.eventDate;
 
-        const rowEventDate =
-            row.dataset.eventDate;
+        const rowTimeIn = row.dataset.timeIn;
+        const rowTimeOut = row.dataset.timeOut;
 
-        const rowTimeIn =
-            row.dataset.timeIn;
+        const rowStatus = row.dataset.status;
 
-        const rowTimeOut =
-            row.dataset.timeOut;
+        assignmentId.value = rowAssignmentId || "";
 
-        const rowStatus =
-            row.dataset.status;
-
-        assignmentId.value =
-            rowAssignmentId || "";
-
-        volunteerSelect.value =
-            rowAccountId || "";
-
-        activitySelect.value =
-            rowActivityId || "";
+        volunteerSelect.value = rowAccountId || "";
+        activitySelect.value = rowActivityId || "";
 
         if (eventInput) {
             eventInput.value = rowEvent || "";
         }
 
-        timeInInput.value =
-            formatTimeForInput(rowTimeIn);
+        timeInInput.value = formatTimeForInput(rowTimeIn);
+        timeOutInput.value = formatTimeForInput(rowTimeOut);
 
-        timeOutInput.value =
-            formatTimeForInput(rowTimeOut);
-
-
-        statusSelect.value =
-            rowStatus || "0";
+        statusSelect.value = rowStatus || "0";
 
         updateTimeInputs(rowEventDate);
 
-        modalTitle.textContent =
-            "Edit Volunteer Activity";
+        modalTitle.textContent = "Edit Volunteer Activity";
+        submitButton.textContent = "Update";
 
-        submitButton.textContent =
-            "Update";
-
-        form.dataset.mode =
-            "edit";
-
-        form.action =
-            "/track-activity/update";
+        form.dataset.mode = "edit";
+        form.action = "/track-activity/update";
 
         if (removeButton) {
+
             if (rowAssignmentId && rowStatus !== "1") {
-
                 removeButton.classList.remove("hidden");
-
             } else {
-
                 removeButton.classList.add("hidden");
-
             }
+
         }
 
         modal.classList.remove("hidden");
         modal.classList.add("flex");
     };
 
+
+    // =====================================================
+    // CLOSE ACTIVITY MODAL
+    // =====================================================
+
     window.closeLogActivityModal = function () {
+
+        if (!modal) return;
 
         modal.classList.add("hidden");
         modal.classList.remove("flex");
     };
 
-    document.querySelectorAll(".activity-row").forEach(function (row) {
 
-        row.addEventListener("click", function () {
-
-            openEditActivityModal(row);
-
-        });
-
-    });
+    // =====================================================
+    // FORMAT TIME
+    // =====================================================
 
     function formatTimeForInput(value) {
 
@@ -154,10 +230,14 @@ document.addEventListener("DOMContentLoaded", function () {
         return value.substring(0, 5);
     }
 
+
+    // =====================================================
+    // ENABLE / DISABLE TIME INPUTS
+    // =====================================================
+
     function updateTimeInputs(eventDate) {
 
-        const message =
-            document.getElementById("timeDisabledMessage");
+        const message = document.getElementById("timeDisabledMessage");
 
         if (!eventDate) {
 
@@ -189,9 +269,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Time In and Time Out are available.";
             }
 
-        }
-
-        else {
+        } else {
 
             timeInInput.disabled = true;
             timeOutInput.disabled = true;
@@ -205,26 +283,40 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         }
-
     }
+
+
+    // =====================================================
+    // ACTIVITY ROW CLICK EVENTS
+    // =====================================================
+
+    document.querySelectorAll(".activity-row").forEach(function (row) {
+
+        row.addEventListener("click", function () {
+            window.openEditActivityModal(row);
+        });
+
+    });
+
+
+    // =====================================================
+    // FILTER ACTIVITY TABLE
+    // =====================================================
 
     function filterTable() {
 
-        const event =
-            eventFilter.value.toLowerCase();
+        const event = eventFilter
+            ? eventFilter.value.toLowerCase()
+            : "";
 
-        const search =
-            searchInput.value.toLowerCase().trim();
-
+        const search = searchInput
+            ? searchInput.value.toLowerCase().trim()
+            : "";
 
         document.querySelectorAll(".activity-row").forEach(function (row) {
 
-            const rowEvent =
-                (row.dataset.event || "").toLowerCase();
-
-            const rowName =
-                (row.dataset.name || "").toLowerCase();
-
+            const rowEvent = (row.dataset.event || "").toLowerCase();
+            const rowName = (row.dataset.name || "").toLowerCase();
 
             const matchEvent =
                 event === "" || rowEvent === event;
@@ -232,139 +324,156 @@ document.addEventListener("DOMContentLoaded", function () {
             const matchSearch =
                 search === "" || rowName.includes(search);
 
-
             row.style.display =
-                (matchEvent && matchSearch)
-                    ? ""
-                    : "none";
+                (matchEvent && matchSearch) ? "" : "none";
 
         });
-
     }
 
 
     if (eventFilter) {
-
-        eventFilter.addEventListener(
-            "change",
-            filterTable
-        );
-
+        eventFilter.addEventListener("change", filterTable);
     }
-
 
     if (searchInput) {
-
-        searchInput.addEventListener(
-            "input",
-            filterTable
-        );
-
+        searchInput.addEventListener("input", filterTable);
     }
 
+
+    // =====================================================
+    // REMOVE VOLUNTEER ASSIGNMENT
+    // =====================================================
+
     async function removeAssignment(assignmentIdValue, event) {
+
         if (event) {
             event.stopPropagation();
         }
 
         if (!assignmentIdValue) {
 
-            alert("No assignment selected.");
-
-            return;
-        }
-
-        if (!confirm(
-            "Remove this volunteer from this activity?"
-        )) {
-            return;
-        }
-
-
-        try {
-
-            const res = await fetch(
-                `/remove-assignment/${assignmentIdValue}`,
-                {
-                    method: "DELETE",
-
-                    headers: {
-                        "X-CSRF-TOKEN":
-                            document
-                                .querySelector(
-                                    'meta[name="csrf-token"]'
-                                )
-                                .getAttribute("content"),
-
-                        "Accept": "application/json"
-                    }
-                }
+            showTrackActivityToast(
+                "No assignment selected.",
+                "error"
             );
 
+            return;
+        }
 
-            const data =
-                await res.json().catch(() => ({}));
+        // Use the custom confirmation modal.
+        // No native browser confirm() is used.
+        showConfirmModal({
 
+            title: "Remove Assignment",
 
-            if (!res.ok) {
+            message:
+                "Are you sure you want to remove this volunteer from this activity? This action cannot be undone.",
 
-                throw new Error(
-                    data.message ||
-                    "Failed to remove assignment."
-                );
+            confirmText: "Yes, Remove",
+            cancelText: "Cancel",
+
+            onConfirm: async () => {
+
+                try {
+
+                    const csrfToken = document
+                        .querySelector('meta[name="csrf-token"]')
+                        ?.getAttribute("content");
+
+                    if (!csrfToken) {
+                        throw new Error("CSRF token not found.");
+                    }
+
+                    const res = await fetch(
+                        `/remove-assignment/${encodeURIComponent(assignmentIdValue)}`,
+                        {
+                            method: "DELETE",
+
+                            headers: {
+                                "X-CSRF-TOKEN": csrfToken,
+                                "Accept": "application/json"
+                            }
+                        }
+                    );
+
+                    const data = await res.json().catch(() => ({}));
+
+                    if (!res.ok) {
+                        throw new Error(
+                            data.message || "Failed to remove assignment."
+                        );
+                    }
+
+                    // Remove the corresponding table row.
+                    document.querySelectorAll(".activity-row").forEach(function (row) {
+
+                        if (
+                            String(row.dataset.assignmentId) ===
+                            String(assignmentIdValue)
+                        ) {
+                            row.remove();
+                        }
+
+                    });
+
+                    // Close the edit modal.
+                    window.closeLogActivityModal();
+
+                    // Show success toast without reloading the page.
+                    showTrackActivityToast(
+                        data.message || "Assignment successfully removed!",
+                        "success"
+                    );
+
+                    return true;
+
+                } catch (error) {
+
+                    console.error("Remove assignment error:", error);
+
+                    showTrackActivityToast(
+                        error.message || "Failed to remove assignment.",
+                        "error"
+                    );
+
+                    return false;
+                }
+
             }
 
+        });
 
-            alert(
-                "Assignment removed successfully."
-            );
-
-            closeLogActivityModal();
-
-            location.reload();
-
-
-        } catch (error) {
-
-            console.error(
-                "Remove assignment error:",
-                error
-            );
-
-            alert(
-                error.message ||
-                "Failed to remove assignment."
-            );
-        }
     }
+
+
+    // =====================================================
+    // REMOVE BUTTON EVENT
+    // =====================================================
 
     if (removeButton) {
 
-        removeButton.addEventListener(
-            "click",
-            function (event) {
-                const currentAssignmentId =
-                    assignmentId.value;
+        removeButton.addEventListener("click", function (event) {
 
-                removeAssignment(
-                    currentAssignmentId,
-                    event
-                );
+            const currentAssignmentId = assignmentId.value;
 
-            }
-        );
+            removeAssignment(currentAssignmentId, event);
+
+        });
 
     }
 
+
+    // =====================================================
+    // LOGOUT MODAL
+    // =====================================================
+
     window.openLogoutModal = function () {
 
-        const logoutModal =
-            document.getElementById("logoutModal");
+        const logoutModal = document.getElementById("logoutModal");
 
         if (logoutModal) {
 
             logoutModal.classList.remove("hidden");
-
             logoutModal.classList.add("flex");
 
         }
@@ -374,13 +483,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.closeLogoutModal = function () {
 
-        const logoutModal =
-            document.getElementById("logoutModal");
+        const logoutModal = document.getElementById("logoutModal");
 
         if (logoutModal) {
 
             logoutModal.classList.add("hidden");
-
             logoutModal.classList.remove("flex");
 
         }

@@ -55,14 +55,6 @@
 
         <!-- NAV BUTTONS -->
         <div class="bg-[#0e243a] p-4 rounded-2xl flex gap-4 mb-6 flex-wrap">
-
-            <a
-                href="/service-management"
-                class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold"
-            >
-                Volunteer Lists
-            </a>
-
             <a
                 href="/applications"
                 class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold"
@@ -255,6 +247,7 @@
 
 </div>
 
+@include('components.confirm-modal')
 
 @include('components.logout-modal')
 
@@ -579,6 +572,7 @@
             method="POST"
             action="/events"
             id="addEventForm"
+            onsubmit="return confirmAddEvent(event)"
         >
 
             @csrf
@@ -680,7 +674,7 @@
 
                 <button
                     type="submit"
-                    class="bg-green-500 px-4 py-2 rounded-full font-bold"
+                    class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-full font-bold text-white"
                 >
                     Add Event
                 </button>
@@ -697,6 +691,7 @@
 
 <!-- EXTERNAL JAVASCRIPT -->
 <script src="{{ asset('js/events.js') }}"></script>
+@include('components.confirm-modal-script')
 
 </body>
 </html>

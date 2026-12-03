@@ -1,7 +1,7 @@
 
 <div
     id="confirmModal"
-    class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[100] p-4"
+    class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[10000] p-4"
 >
     <div class="bg-white w-[400px] max-w-[90%] rounded-xl p-6 shadow-lg">
         <h2 id="confirmTitle" class="text-lg font-bold mb-2 text-[#0e243a]">
@@ -22,13 +22,38 @@
                 Cancel
             </button>
 
+            
             <button
                 id="confirmYesBtn"
                 type="button"
-                class="px-4 py-2 bg-[#f2c94c] hover:bg-[#e5bb3e] rounded-lg font-semibold text-sm disabled:opacity-50"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#f2c94c] hover:bg-[#e5bb3e] rounded-lg font-semibold text-sm disabled:opacity-70 disabled:cursor-not-allowed transition"
             >
-                Confirm
+                <svg
+                    id="confirmSpinner"
+                    class="hidden animate-spin h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                >
+                    <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                    ></circle>
+
+                    <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    ></path>
+                </svg>
+
+                <span id="confirmButtonText">Confirm</span>
             </button>
+
         </div>
     </div>
 </div>

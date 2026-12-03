@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,7 +49,6 @@
 
         <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
 
-            <!-- FILTERS -->
             <div class="p-6 bg-slate-50 border-b border-slate-200">
 
                 <div class="flex flex-wrap gap-4 items-center">
@@ -108,7 +106,6 @@
 
             </div>
 
-            <!-- DONATION TABLE -->
             <div class="overflow-x-auto">
 
                 <table class="w-full text-left">
@@ -145,6 +142,7 @@
                                 data-amount="{{ $donation->amount ?? '' }}"
                                 data-unit="{{ $donation->unit ?? 'N/A' }}"
                                 data-source="{{ $donation->source ?? 'N/A' }}"
+                                data-proof="{{ $donation->proof_url ?? '' }}"
                             >
 
                                 <td class="px-6 py-4 text-slate-500">
@@ -171,7 +169,7 @@
                                             N/A
                                         @endif
                                     @else
-                                        {{ !is_null($donation->amount) ? number_format((float) $donation->amount, 2) : 'N/A' }}
+                                        {{ !is_null($donation->amount) ? number_format((float) $donation->amount, 0) : 'N/A' }}
                                     @endif
                                 </td>
 
@@ -226,14 +224,12 @@
 
 @include('components.donation-view-modal')
 @include('components.logout-modal')
+@include('components.confirm-modal')
+@include('components.confirm-modal-script')
 
 <script>
     let currentDonationId = null;
     let currentDonationRow = null;
-
-    // =========================================================
-    // OPEN MODAL
-    // =========================================================
 
     function openModal(row) {
         const modal = document.getElementById('donationModal');
@@ -261,13 +257,15 @@
         const type = (row.dataset.type || '').toUpperCase();
 
         if (amount !== '') {
+            const isMonetary = ['MONETARY', 'ONLINE_MONETARY'].includes(type);
+
             const formattedAmount = Number(amount).toLocaleString('en-PH', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
+                minimumFractionDigits: isMonetary ? 2 : 0,
+                maximumFractionDigits: isMonetary ? 2 : 0
             });
 
             document.getElementById('modalAmount').textContent =
-                ['MONETARY', 'ONLINE_MONETARY'].includes(type)
+                isMonetary
                     ? '₱' + formattedAmount
                     : formattedAmount;
         } else {
@@ -282,6 +280,39 @@
 
         document.getElementById('modalStatus').textContent =
             row.dataset.status || 'Unknown';
+
+        const proofUrl = row.dataset.proof || '';
+        const proofSection = document.getElementById('modalProofSection');
+        const proofLink = document.getElementById('modalProofLink');
+        const proofImage = document.getElementById('modalProofImage');
+        const proofFile = document.getElementById('modalProofFile');
+        const proofEmpty = document.getElementById('modalProofEmpty');
+
+        if (proofSection) {
+            const needsProof = type === 'ONLINE_MONETARY';
+
+            proofSection.classList.toggle('hidden', !needsProof && proofUrl === '');
+            proofLink.classList.add('hidden');
+            proofFile.classList.add('hidden');
+            proofEmpty.classList.add('hidden');
+            proofImage.removeAttribute('src');
+
+            if (proofUrl === '') {
+                proofEmpty.classList.remove('hidden');
+            } else if (/\.pdf($|\?)/i.test(proofUrl)) {
+                proofFile.href = proofUrl;
+                proofFile.classList.remove('hidden');
+            } else {
+                proofLink.href = proofUrl;
+                proofFile.href = proofUrl;
+                proofImage.onerror = function () {
+                    proofLink.classList.add('hidden');
+                    proofFile.classList.remove('hidden');
+                };
+                proofImage.src = proofUrl;
+                proofLink.classList.remove('hidden');
+            }
+        }
 
         const message = document.getElementById('donationActionMessage');
 
@@ -312,10 +343,6 @@
         modal.classList.remove('hidden');
     }
 
-    // =========================================================
-    // MAKE EACH ROW CLICKABLE
-    // =========================================================
-
     document.querySelectorAll('.donation-row').forEach(row => {
         row.addEventListener('click', () => openModal(row));
 
@@ -327,10 +354,6 @@
         });
     });
 
-    // =========================================================
-    // CLOSE MODAL
-    // =========================================================
-
     function closeModal() {
         const modal = document.getElementById('donationModal');
 
@@ -339,97 +362,95 @@
         }
     }
 
-    // =========================================================
-    // CONFIRM DONATION
-    // =========================================================
 
-    async function confirmDonation() {
-        if (!currentDonationId || !currentDonationRow) {
-            alert('Please select a donation first.');
-            return;
-        }
-
-        const button = document.getElementById('confirmDonationButton');
-        const message = document.getElementById('donationActionMessage');
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-
-        if (!csrfToken) {
-            message.textContent = 'CSRF token is missing. Please refresh the page.';
-            message.className = 'mt-3 text-center text-sm text-red-600';
-            return;
-        }
-
-        if (['Confirmed', 'Rejected'].includes(currentDonationRow.dataset.status)) {
-            message.textContent = 'This donation has already been processed.';
-            message.className = 'mt-3 text-center text-sm text-amber-600';
-            return;
-        }
-
-        if (!window.confirm('Are you sure you want to confirm this donation?')) {
-            return;
-        }
-
-        button.disabled = true;
-        button.textContent = 'Confirming...';
-
-        message.textContent = '';
-        message.className = 'hidden mt-3 text-center text-sm';
-
-        try {
-            const response = await fetch(
-                `/donations/${encodeURIComponent(currentDonationId)}/status`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({
-                        status: 'Confirmed'
-                    })
-                }
-            );
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Failed to confirm donation.');
-            }
-
-            // Update the selected row immediately.
-            currentDonationRow.dataset.status = 'Confirmed';
-
-            const statusBadge = currentDonationRow.querySelector('.donation-status');
-
-            if (statusBadge) {
-                statusBadge.textContent = 'Confirmed';
-                statusBadge.className =
-                    'donation-status px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700';
-            }
-
-            // Update the modal.
-            document.getElementById('modalStatus').textContent = 'Confirmed';
-
-            button.textContent = 'Confirmed';
-
-            message.textContent = result.message || 'Donation confirmed successfully.';
-            message.className = 'mt-3 text-center text-sm text-green-600';
-
-            // Reapply filters in case the row no longer matches.
-            filterDonations();
-
-        } catch (error) {
-            console.error('Confirm donation failed:', error);
-
-            message.textContent = error.message || 'An unexpected error occurred.';
-            message.className = 'mt-3 text-center text-sm text-red-600';
-
-            button.disabled = false;
-            button.textContent = 'Confirm';
-        }
+async function confirmDonation() {
+    if (!currentDonationId || !currentDonationRow) {
+        alert('Please select a donation first.');
+        return;
     }
 
+    if (['Confirmed', 'Rejected'].includes(currentDonationRow.dataset.status)) {
+        const message = document.getElementById('donationActionMessage');
+
+        message.textContent = 'This donation has already been processed.';
+        message.className = 'mt-3 text-center text-sm text-amber-600';
+        return;
+    }
+
+    window.showConfirmModal({
+        title: 'Confirm Donation',
+        message: 'Are you sure you want to confirm this donation?',
+        confirmText: 'Confirm Donation',
+        cancelText: 'Cancel',
+        showCancel: true,
+
+        onConfirm: async () => {
+            const button = document.getElementById('confirmDonationButton');
+            const message = document.getElementById('donationActionMessage');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+            if (!csrfToken) {
+                throw new Error('CSRF token is missing. Please refresh the page.');
+            }
+
+            try {
+                const response = await fetch(
+                    `/donations/${encodeURIComponent(currentDonationId)}/status`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({
+                            status: 'Confirmed'
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Failed to confirm donation.');
+                }
+
+                // Update the selected row.
+                currentDonationRow.dataset.status = 'Confirmed';
+
+                const statusBadge = currentDonationRow.querySelector('.donation-status');
+
+                if (statusBadge) {
+                    statusBadge.textContent = 'Confirmed';
+                    statusBadge.className =
+                        'donation-status px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700';
+                }
+
+                // Update the donation details modal.
+                document.getElementById('modalStatus').textContent = 'Confirmed';
+
+                button.disabled = true;
+                button.textContent = 'Confirmed';
+                button.classList.add('opacity-50', 'cursor-not-allowed');
+
+                message.textContent = result.message || 'Donation confirmed successfully.';
+                message.className = 'mt-3 text-center text-sm text-green-600';
+
+                filterDonations();
+
+                return true;
+
+            } catch (error) {
+                console.error('Confirm donation failed:', error);
+
+                message.textContent = error.message || 'An unexpected error occurred.';
+                message.className = 'mt-3 text-center text-sm text-red-600';
+
+                throw error;
+            }
+        }
+    });
+}
     // =========================================================
     // FILTER DONATIONS
     // =========================================================
@@ -478,10 +499,6 @@
 
     document.getElementById('dateFilter')
         .addEventListener('change', filterDonations);
-
-    // =========================================================
-    // LOGOUT MODAL
-    // =========================================================
 
     function openLogoutModal() {
         const modal = document.getElementById('logoutModal');

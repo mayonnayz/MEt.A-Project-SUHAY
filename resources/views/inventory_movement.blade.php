@@ -1306,25 +1306,9 @@
                                 <select
                                     name="items[0][inventory_item_id]"
                                     required
-                                    class="w-full
-                                           border
-                                           border-gray-200
-                                           rounded-xl
-                                           px-3 py-2.5
-                                           text-sm
-                                           outline-none
-                                           focus:border-[#0e243a]">
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#0e243a]">
 
-                                    <option value="">
-                                        Select item
-                                    </option>
-
-                                    @foreach($inventoryItems as $item)
-                                        <option value="{{ $item['id'] }}">
-                                            {{ $item['name'] }}
-                                            ({{ $item['current_quantity'] }} {{ $item['unit'] }})
-                                        </option>
-                                    @endforeach
+                                    <option value="">Select item</option>
 
                                 </select>
 
@@ -1428,16 +1412,47 @@
 
                 <button
                     type="submit"
+                    id="saveMovementButton"
                     class="px-5 py-2.5
-                           rounded-full
-                           bg-[#f2c94c]
-                           hover:bg-[#e5bb35]
-                           text-[#0e243a]
-                           text-sm
-                           font-semibold
-                           transition">
+                        rounded-xl
+                        bg-[#f2c94c]
+                        hover:bg-[#e5bb35]
+                        text-[#0e243a]
+                        text-sm
+                        font-semibold
+                        transition
+                        inline-flex
+                        items-center
+                        justify-center
+                        gap-2">
 
-                    Save Movement
+                    <svg
+                        id="saveMovementSpinner"
+                        class="hidden animate-spin w-4 h-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24">
+
+                        <circle
+                            class="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            stroke-width="4">
+                        </circle>
+
+                        <path
+                            class="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z">
+                        </path>
+
+                    </svg>
+
+                    <span id="saveMovementButtonText">
+                        Save Movement
+                    </span>
 
                 </button>
 
@@ -1476,6 +1491,12 @@
 
 @include('components.logout-modal')
 
+
+<script>
+    window.inventoryItems = @json(
+        collect($inventoryItems ?? [])->values()
+    );
+</script>
 
 <script src="{{ asset('js/inventory-movement.js') }}"></script>
 
