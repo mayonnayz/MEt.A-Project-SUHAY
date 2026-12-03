@@ -9,7 +9,6 @@ class dashboard_controller extends Controller
 {
     public function index()
     {
-       
 
         $supabaseUrl = rtrim(env('SUPABASE_URL'), '/');
         $supabaseKey = env('SUPABASE_SERVICE_KEY');
@@ -20,16 +19,13 @@ class dashboard_controller extends Controller
             'Content-Type' => 'application/json',
         ];
 
-        
-
         $userId = session('user_id');
 
         if (!$userId) {
-            return redirect('/login')
+           return redirect('/login-page')
                 ->with('error', 'User session not found.');
         }
 
-        
         $userResponse = Http::withHeaders($headers)
             ->get($supabaseUrl . '/rest/v1/accounts', [
                 'select' => 'id,first_name,last_name,roles,ngo_id',
@@ -37,22 +33,20 @@ class dashboard_controller extends Controller
             ]);
 
         if (!$userResponse->successful()) {
-            return redirect('/login')
+            return redirect()->route('login.page')
                 ->with('error', 'Unable to retrieve account.');
         }
 
         $user = collect($userResponse->json())->first();
 
         if (!$user) {
-            return redirect('/login')
+            return redirect()->route('login.page')
                 ->with('error', 'Account not found.');
         }
 
         $userRole = (int) ($user['roles'] ?? 3);
         $userNgoId = $user['ngo_id'] ?? null;
         $ngoId = $userNgoId;
-
-        
 
         $userName = trim(
             ($user['first_name'] ?? '') . ' ' .
@@ -63,17 +57,13 @@ class dashboard_controller extends Controller
             $userName = session('user_name', 'Guest');
         }
 
-        
-
         if (
             in_array($userRole, [0, 1, 2], true)
             && empty($ngoId)
         ) {
-            return redirect('/login')
+            return redirect()->route('login.page')
                 ->with('error', 'NGO assignment not found.');
         }
-
-        
 
         $ngo = null;
         $ngoName = 'Your NGO';
@@ -96,18 +86,9 @@ class dashboard_controller extends Controller
             }
         }
 
-        
-
-            
-        
-
 $updatePosts = collect();
 
 if (!empty($ngoId)) {
-
-    // =========================================
-    // FETCH NGO UPDATES
-    // =========================================
 
     $updatePostsResponse = Http::withHeaders($headers)
         ->get($supabaseUrl . '/rest/v1/update_posts', [
@@ -127,10 +108,6 @@ if (!empty($ngoId)) {
             })
             ->values();
 
-        // =========================================
-        // COLLECT POST IDS
-        // =========================================
-
         $postIds = $updatePosts
             ->pluck('id')
             ->filter()
@@ -139,10 +116,6 @@ if (!empty($ngoId)) {
             ->all();
 
         if (!empty($postIds)) {
-
-            // =========================================
-            // FETCH ALL IMAGES FOR THESE POSTS
-            // =========================================
 
             $mediaResponse = Http::withHeaders($headers)
                 ->get($supabaseUrl . '/rest/v1/media_table', [
@@ -153,7 +126,6 @@ if (!empty($ngoId)) {
 
             if ($mediaResponse->successful()) {
 
-                // Group all images by their post ID.
                 $postImages = collect($mediaResponse->json())
                     ->filter(function ($media) {
                         return !empty($media['key_id'])
@@ -171,10 +143,6 @@ if (!empty($ngoId)) {
                             ->all();
                     });
 
-                // =========================================
-                // ATTACH IMAGES TO EACH POST
-                // =========================================
-
                 $updatePosts = $updatePosts
                     ->map(function ($post) use ($postImages) {
 
@@ -183,11 +151,8 @@ if (!empty($ngoId)) {
                             []
                         );
 
-                        // All image URLs for the gallery.
                         $post->images = $images;
 
-                        // Keep the first image for older code
-                        // that still uses $post->image.
                         $post->image = $images[0] ?? null;
 
                         return $post;
@@ -214,127 +179,10 @@ if (!empty($ngoId)) {
         ]);
     }
 }
-
-$updatePosts = collect();
-
-if (!empty($ngoId)) {
-
-    // =========================================
-    // FETCH NGO UPDATES
-    // =========================================
-
-    $updatePostsResponse = Http::withHeaders($headers)
-        ->get($supabaseUrl . '/rest/v1/update_posts', [
-            'select' => 'id,ngo_id,title,description,status,posted_by_id,date_created',
-            'ngo_id' => 'eq.' . (int) $ngoId,
-            'order' => 'date_created.desc,id.desc',
-        ]);
-
-    if ($updatePostsResponse->successful()) {
-
-        $updatePosts = collect($updatePostsResponse->json())
-            ->map(function ($post) {
-                $post['image'] = null;
-                $post['images'] = [];
-
-                return (object) $post;
-            })
-            ->values();
-
-        // =========================================
-        // COLLECT POST IDS
-        // =========================================
-
-        $postIds = $updatePosts
-            ->pluck('id')
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
-
-        if (!empty($postIds)) {
-
-            // =========================================
-            // FETCH ALL IMAGES FOR THESE POSTS
-            // =========================================
-
-            $mediaResponse = Http::withHeaders($headers)
-                ->get($supabaseUrl . '/rest/v1/media_table', [
-                    'select' => 'key_id,type,path',
-                    'type' => 'eq.POST',
-                    'key_id' => 'in.(' . implode(',', $postIds) . ')',
-                ]);
-
-            if ($mediaResponse->successful()) {
-
-                // Group all images by their post ID.
-                $postImages = collect($mediaResponse->json())
-                    ->filter(function ($media) {
-                        return !empty($media['key_id'])
-                            && !empty($media['path']);
-                    })
-                    ->groupBy(function ($media) {
-                        return (string) $media['key_id'];
-                    })
-                    ->map(function ($mediaItems) {
-                        return $mediaItems
-                            ->pluck('path')
-                            ->filter()
-                            ->unique()
-                            ->values()
-                            ->all();
-                    });
-
-                // =========================================
-                // ATTACH IMAGES TO EACH POST
-                // =========================================
-
-                $updatePosts = $updatePosts
-                    ->map(function ($post) use ($postImages) {
-
-                        $images = $postImages->get(
-                            (string) $post->id,
-                            []
-                        );
-
-                        // All image URLs for the gallery.
-                        $post->images = $images;
-
-                        // Keep the first image for older code
-                        // that still uses $post->image.
-                        $post->image = $images[0] ?? null;
-
-                        return $post;
-                    })
-                    ->values();
-
-            } else {
-
-                \Log::error('Failed to fetch NGO update images.', [
-                    'status' => $mediaResponse->status(),
-                    'response' => $mediaResponse->body(),
-                    'post_ids' => $postIds,
-                    'ngo_id' => $ngoId,
-                ]);
-            }
-        }
-
-    } else {
-
-        \Log::error('Failed to fetch NGO updates.', [
-            'status' => $updatePostsResponse->status(),
-            'response' => $updatePostsResponse->body(),
-            'ngo_id' => $ngoId,
-        ]);
-    }
-}
-
-
 
         $notifications = collect();
         $unreadNotifications = 0;
 
-        
         $donations = collect();
 
         if (!empty($ngoId)) {
@@ -349,43 +197,55 @@ if (!empty($ngoId)) {
             }
         }
 
-        
+        $currentMonth = now('Asia/Manila')->month;
+        $currentYear = now('Asia/Manila')->year;
 
-        $currentMonth = now()->month;
-        $currentYear = now()->year;
-
-        $monthlyDonations = $donations
-            ->filter(function ($donation) use (
-                $currentMonth,
-                $currentYear
-            ) {
-                $type = strtoupper($donation['type'] ?? '');
-
-                if (!in_array($type, [
+        $confirmedMonetary = $donations->filter(function ($donation) {
+            return ($donation['status'] ?? '') === 'Confirmed'
+                && in_array(strtoupper($donation['type'] ?? ''), [
                     'MONETARY',
                     'ONLINE_MONETARY',
-                ], true)) {
-                    return false;
-                }
+                ], true);
+        });
 
-                if (empty($donation['date'])) {
-                    return false;
-                }
+        $totalDonations = $confirmedMonetary->sum(function ($donation) {
+            return (float) ($donation['amount'] ?? 0);
+        });
 
-                try {
-                    $date = Carbon::parse($donation['date']);
+$monthlyDonations = $donations
+    ->filter(function ($donation) use (
+        $currentMonth,
+        $currentYear
+    ) {
+        if (($donation['status'] ?? '') !== 'Confirmed') {
+            return false;
+        }
 
-                    return $date->month == $currentMonth
-                        && $date->year == $currentYear;
-                } catch (\Exception $e) {
-                    return false;
-                }
-            })
-            ->sum(function ($donation) {
-                return (float) ($donation['amount'] ?? 0);
-            });
+        $type = strtoupper($donation['type'] ?? '');
 
-        
+        if (!in_array($type, [
+            'MONETARY',
+            'ONLINE_MONETARY',
+        ], true)) {
+            return false;
+        }
+
+        if (empty($donation['date'])) {
+            return false;
+        }
+
+        try {
+            $date = Carbon::parse($donation['date']);
+
+            return $date->month == $currentMonth
+                && $date->year == $currentYear;
+        } catch (\Exception $e) {
+            return false;
+        }
+    })
+    ->sum(function ($donation) {
+        return (float) ($donation['amount'] ?? 0);
+    });
 
         $inventory = collect();
 
@@ -411,7 +271,6 @@ if (!empty($ngoId)) {
 
         $lowStockItems = $lowStockInventory->count();
 
-
         $events = collect();
 
         if (!empty($ngoId)) {
@@ -425,7 +284,6 @@ if (!empty($ngoId)) {
                 $events = collect($eventsResponse->json());
             }
         }
-
 
         $applications = collect();
 
@@ -455,7 +313,6 @@ if (!empty($ngoId)) {
             }
         );
 
-
         $pendingApplications = $ngoApplications
             ->where('status', 0)
             ->count();
@@ -468,14 +325,12 @@ if (!empty($ngoId)) {
             ->where('status', 2)
             ->count();
 
-
         $activeVolunteers = $ngoApplications
             ->where('status', 1)
             ->pluck('account_id')
             ->filter()
             ->unique()
             ->count();
-
 
         $today = now()->startOfDay();
 
@@ -544,8 +399,6 @@ if (!empty($ngoId)) {
             return (string) ($account['id'] ?? '');
         });
 
-       
-
         $eventMap = $events->keyBy(function ($event) {
             return (string) ($event['id'] ?? '');
         });
@@ -573,7 +426,6 @@ if (!empty($ngoId)) {
             })
             ->values();
 
-
         $recentDonations = $donations
             ->sortByDesc(function ($donation) {
                 return $donation['date'] ?? '';
@@ -591,7 +443,6 @@ if (!empty($ngoId)) {
                 ];
             })
             ->values();
-
 
         $recentActivities = collect();
 
@@ -616,7 +467,6 @@ if (!empty($ngoId)) {
             ]);
         }
 
-
         foreach ($recentDonations as $donation) {
             $recentActivities->push((object) [
                 'type' => 'donation',
@@ -628,7 +478,6 @@ if (!empty($ngoId)) {
             ]);
         }
 
-
         $recentActivities = $recentActivities
             ->sortByDesc(function ($activity) {
                 return $activity->date ?? '';
@@ -636,9 +485,9 @@ if (!empty($ngoId)) {
             ->take(5)
             ->values();
 
-
         return view('dashboard', compact(
             'monthlyDonations',
+            'totalDonations',
             'inventoryItems',
             'lowStockItems',
             'activeVolunteers',

@@ -334,4 +334,155 @@ class ngo_controller extends Controller
             'Payment account and QR code added successfully.'
         );
     }
+
+
+public function deleteAccount($id)
+{
+    $supabaseUrl = env('SUPABASE_URL');
+    $serviceKey = env('SUPABASE_SERVICE_KEY');
+
+    $headers = [
+        'apikey' => $serviceKey,
+        'Authorization' => 'Bearer ' . $serviceKey,
+        'Content-Type' => 'application/json',
+    ];
+
+    $ngoId = session('ngo_id');
+
+    if (!$ngoId) {
+        abort(403, 'No NGO associated with this account.');
+    }
+
+    try {
+        // 1. Verify that the account belongs to the current NGO.
+        $accountResponse = Http::withHeaders($headers)->get(
+            $supabaseUrl . '/rest/v1/bank_accounts?select=*'
+            . '&id=eq.' . $id
+            . '&ngo_id=eq.' . $ngoId
+        );
+
+        if (!$accountResponse->successful()) {
+            Log::error('Bank account lookup failed', [
+                'status' => $accountResponse->status(),
+                'response' => $accountResponse->body(),
+            ]);
+
+            return back()->with('error', 'Failed to retrieve payment account.');
+        }
+
+        $accounts = $accountResponse->json() ?? [];
+
+        if (empty($accounts)) {
+            return back()->with('error', 'Payment account not found.');
+        }
+
+        // 2. Retrieve the associated QR-code information.
+        $mediaResponse = Http::withHeaders($headers)->get(
+            $supabaseUrl . '/rest/v1/media_table?select=*'
+            . '&key_id=eq.' . $id
+            . '&type=eq.BANK_ACC'
+        );
+
+        if (!$mediaResponse->successful()) {
+            Log::error('Bank account QR lookup failed', [
+                'status' => $mediaResponse->status(),
+                'response' => $mediaResponse->body(),
+            ]);
+
+            return back()->with('error', 'Failed to retrieve QR-code information.');
+        }
+
+        $mediaRecords = $mediaResponse->json() ?? [];
+
+        // 3. Delete the bank account from Supabase.
+        $deleteResponse = Http::withHeaders($headers)->delete(
+            $supabaseUrl . '/rest/v1/bank_accounts'
+            . '?id=eq.' . $id
+            . '&ngo_id=eq.' . $ngoId
+        );
+
+        if (!$deleteResponse->successful()) {
+            Log::error('Bank account deletion failed', [
+                'account_id' => $id,
+                'status' => $deleteResponse->status(),
+                'response' => $deleteResponse->body(),
+            ]);
+
+            return back()->with('error', 'Failed to delete payment account.');
+        }
+
+        // 4. Delete the associated QR-code images from Supabase Storage.
+        foreach ($mediaRecords as $media) {
+
+            $qrUrl = $media['path'] ?? null;
+
+            if ($qrUrl) {
+                $marker = '/storage/v1/object/public/qrcodes/';
+
+                $urlPath = parse_url($qrUrl, PHP_URL_PATH);
+
+                if ($urlPath && str_contains($urlPath, $marker)) {
+
+                    $storagePath = substr(
+                        $urlPath,
+                        strpos($urlPath, $marker) + strlen($marker)
+                    );
+
+                    $storagePath = rawurldecode($storagePath);
+
+                    $storageResponse = Http::withHeaders([
+                        'apikey' => $serviceKey,
+                        'Authorization' => 'Bearer ' . $serviceKey,
+                    ])->delete(
+                        $supabaseUrl . '/storage/v1/object/qrcodes/'
+                        . implode('/', array_map('rawurlencode', explode('/', $storagePath)))
+                    );
+
+                    if (!$storageResponse->successful()) {
+                        Log::warning('QR image deletion failed', [
+                            'account_id' => $id,
+                            'storage_path' => $storagePath,
+                            'response' => $storageResponse->body(),
+                        ]);
+                    }
+                }
+            }
+
+            // 5. Delete the associated QR-code record from media_table.
+            $mediaDeleteResponse = Http::withHeaders($headers)->delete(
+                $supabaseUrl . '/rest/v1/media_table'
+                . '?key_id=eq.' . $id
+                . '&type=eq.BANK_ACC'
+            );
+
+            if (!$mediaDeleteResponse->successful()) {
+                Log::warning('QR media record deletion failed', [
+                    'account_id' => $id,
+                    'response' => $mediaDeleteResponse->body(),
+                ]);
+            }
+
+            // Only one QR record is expected per bank account.
+            break;
+        }
+
+        return back()->with(
+            'success',
+            'Payment account deleted successfully.'
+        );
+
+    } catch (\Throwable $e) {
+
+        Log::error('Unexpected bank account deletion error', [
+            'account_id' => $id,
+            'error' => $e->getMessage(),
+        ]);
+
+        return back()->with(
+            'error',
+            'An unexpected error occurred while deleting the payment account.'
+        );
+    }
+}
+
 }

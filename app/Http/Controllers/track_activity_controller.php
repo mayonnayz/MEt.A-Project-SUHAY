@@ -34,15 +34,12 @@ class track_activity_controller extends Controller
 
 
         if ($assignmentsResponse->failed()) {
-            dd('Assignments Error:', $assignmentsResponse->json());
         }
 
         if ($activitiesResponse->failed()) {
-            dd('Activities Error:', $activitiesResponse->json());
         }
 
         if ($eventsResponse->failed()) {
-            dd('Events Error:', $eventsResponse->json());
         }
 
         $assignments = collect(
@@ -121,10 +118,9 @@ class track_activity_controller extends Controller
         if ($timeInTimestamp === false || $timeOutTimestamp === false) {
             return null;
         }
-
         
-        if ($timeOutTimestamp < $timeInTimestamp) {
-            $timeOutTimestamp += 24 * 60 * 60;
+        if ($timeOutTimestamp <= $timeInTimestamp) {
+            return null;
         }
 
         $seconds = $timeOutTimestamp - $timeInTimestamp;
@@ -135,6 +131,19 @@ class track_activity_controller extends Controller
 
     public function store(Request $request)
     {
+        
+        $validated = $request->validate([
+            'account_id' => ['required'],
+            'activity_id' => ['required'],
+            'time_in' => ['nullable', 'date_format:H:i'],
+            'time_out' => [
+                'nullable',
+                'date_format:H:i',
+                'required_with:time_in',
+                'after:time_in'
+            ],
+        ]);
+
         $headers = [
             'apikey' => env('SUPABASE_SERVICE_KEY'),
             'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
@@ -154,11 +163,7 @@ class track_activity_controller extends Controller
         );
 
 
-        if ($timeOut) {
-            $status = 1; 
-        } else {
-            $status = 0; 
-        }
+        $status = $timeOut ? 1 : 0;
 
 
         $response = Http::withHeaders($headers)
@@ -179,16 +184,29 @@ class track_activity_controller extends Controller
 
 
         if ($response->failed()) {
-            dd('Store Activity Error:', $response->json());
+            return back()->with('error', 'Failed to save activity.');
         }
 
-
-        return redirect('/track-activity');
+        return redirect('/track-activity')
+            ->with('success', 'Activity successfully recorded.');
     }
 
 
     public function update(Request $request)
     {
+        $validated = $request->validate([
+            'assignment_id' => ['required'],
+            'account_id' => ['required'],
+            'activity_id' => ['required'],
+            'time_in' => ['nullable', 'date_format:H:i'],
+            'time_out' => [
+                'nullable',
+                'date_format:H:i',
+                'required_with:time_in',
+                'after:time_in'
+            ],
+        ]);    
+    
         $headers = [
             'apikey' => env('SUPABASE_SERVICE_KEY'),
             'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
@@ -211,11 +229,7 @@ class track_activity_controller extends Controller
         );
 
 
-        if ($timeOut) {
-            $status = 1; // Completed
-        } else {
-            $status = 0; // On Going
-        }
+        $status = $timeOut ? 1 : 0;
 
 
 
@@ -240,10 +254,11 @@ class track_activity_controller extends Controller
 
 
         if ($response->failed()) {
-            dd('Update Activity Error:', $response->json());
+            return back()->with('error', 'Failed to update activity.');
         }
 
 
-        return redirect('/track-activity');
+        return redirect('/track-activity')
+            ->with('success', 'Activity successfully updated.');
     }
 }
