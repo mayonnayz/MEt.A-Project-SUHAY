@@ -14,9 +14,55 @@
     </style>
 </head>
 
+    @if ($errors->any())
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-4">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-4">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if (session('success'))
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-4">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    
+
 <body class="bg-gray-200">
+    <!-- SUCCESS TOAST -->
+@if(session('success'))
+    <div id="toastSuccess"
+         class="fixed top-5 right-5 z-[100] bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg">
+        <div class="flex items-center gap-2">
+            <span class="font-bold">✓</span>
+            <span>{{ session('success') }}</span>
+        </div>
+    </div>
+@endif
+
+<!-- ERROR TOAST -->
+@if(session('error'))
+    <div id="toastError"
+         class="fixed top-5 right-5 z-[100] bg-red-500 text-white px-6 py-3 rounded-xl shadow-lg">
+        <div class="flex items-center gap-2">
+            <span class="font-bold">!</span>
+            <span>{{ session('error') }}</span>
+        </div>
+    </div>
+@endif
 <div class="flex">
 
+    
     @include('components.nav')
 
     <div class="flex-1 p-8">
@@ -25,7 +71,7 @@
 
         <!-- Tabs -->
         <div class="bg-[#0e243a] p-4 rounded-2xl flex gap-4 mb-6 flex-wrap">
-            <a href="/service-management" class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold">Volunteer Lists</a>
+          
             <a href="/applications" class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold">Applications</a>
             <a href="/assignments" class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold">Assignments</a>
             <a href="/events" class="bg-[#f2c94c] px-6 py-2 rounded-full font-semibold">Events</a>
@@ -174,12 +220,34 @@
 
     </div>
 </div>
-
+@include('components.confirm-modal-script')
+@include('components.confirm-modal')
 @include('components.log-activity-modal')
 @include('components.logout-modal')
 
-    <script src="{{ asset('js/track-activity.js') }}"></script>
+
+<script src="{{ asset('js/track-activity.js') }}"></script>
 
 
 </body>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const successToast = document.getElementById('toastSuccess');
+    const errorToast = document.getElementById('toastError');
+
+    [successToast, errorToast].forEach(toast => {
+        if (toast) {
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.5s ease';
+                toast.style.opacity = '0';
+
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+    });
+
+});
+</script>
 </html>

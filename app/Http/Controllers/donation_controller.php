@@ -9,9 +9,6 @@ use Illuminate\Validation\ValidationException;
 
 class donation_controller extends Controller
 {
-    // =========================================================
-    // ADMIN / NGO SIDE - DONATION MANAGEMENT
-    // =========================================================
 
     public function index()
     {
@@ -28,10 +25,6 @@ class donation_controller extends Controller
             'apikey' => $supabaseKey,
             'Authorization' => 'Bearer ' . $supabaseKey,
         ];
-
-        // =====================================================
-        // GET DONATIONS
-        // =====================================================
 
         $donationResponse = Http::withHeaders($headers)
             ->get($supabaseUrl . '/rest/v1/donations_table', [
@@ -55,10 +48,6 @@ class donation_controller extends Controller
 
         $donationsRaw = collect($donationResponse->json());
 
-        // =====================================================
-        // GET ACCOUNT IDS
-        // =====================================================
-
         $accountIds = $donationsRaw
             ->pluck('account_id')
             ->filter()
@@ -67,10 +56,6 @@ class donation_controller extends Controller
             ->all();
 
         $accounts = collect();
-
-        // =====================================================
-        // GET ACCOUNT INFORMATION
-        // =====================================================
 
         if (!empty($accountIds)) {
 
@@ -87,30 +72,73 @@ class donation_controller extends Controller
             }
         }
 
-        // =====================================================
-        // ADD DONOR NAME
-        // =====================================================
+        $proofMap = [];
 
-        $donations = $donationsRaw->map(function ($donation) use ($accounts) {
+        $donationIds = $donationsRaw
+            ->pluck('id')
+            ->filter()
+            ->values()
+            ->all();
 
-            $donation = (object) $donation;
+        if (!empty($donationIds)) {
 
-            $account = $accounts->get($donation->account_id);
+            $proofResponse = Http::withHeaders($headers)
+                ->get($supabaseUrl . '/rest/v1/media_table', [
+                    'select' => 'key_id,path',
+                    'type' => 'eq.PROOF_OF_DONATION',
+                    'key_id' => 'in.(' . implode(',', $donationIds) . ')',
+                    'order' => 'id.desc'
+                ]);
 
-            if ($account) {
+            if ($proofResponse->successful()) {
 
-                $donation->donor_name = trim(
-                    ($account['first_name'] ?? '') . ' ' .
-                    ($account['last_name'] ?? '')
-                );
-
+                foreach (($proofResponse->json() ?? []) as $media) {
+                    if (isset($media['key_id'], $media['path'])
+                        && !isset($proofMap[$media['key_id']])) {
+                        $proofMap[$media['key_id']] = $media['path'];
+                    }
+                }
             } else {
 
-                $donation->donor_name = 'Unknown';
+                Log::warning('Fetch proof of payment failed', [
+                    'status' => $proofResponse->status(),
+                    'body' => $proofResponse->body()
+                ]);
             }
+        }
 
-            return $donation;
-        });
+$donations = $donationsRaw->map(function ($donation) use ($accounts, $proofMap) {
+
+    $donation = (object) $donation;
+
+    $donorName = '';
+
+    if (!empty($donation->account_id)) {
+
+        $account = $accounts->get($donation->account_id);
+
+        if ($account) {
+            $donorName = trim(
+                ($account['first_name'] ?? '') . ' ' .
+                ($account['last_name'] ?? '')
+            );
+        }
+    }
+
+    if ($donorName === '') {
+        $donorName = trim($donation->source ?? '');
+    }
+
+    if ($donorName === '') {
+        $donorName = 'Unknown';
+    }
+
+    $donation->donor_name = $donorName;
+
+    $donation->proof_url = $proofMap[$donation->id ?? null] ?? null;
+
+    return $donation;
+});
 
         $total_donations = $donations->count();
 
@@ -119,11 +147,6 @@ class donation_controller extends Controller
             'total_donations'
         ));
     }
-
-
-    // =========================================================
-    // VOLUNTEER SIDE - DONATION HISTORY
-    // =========================================================
 
     public function history()
     {
@@ -143,10 +166,6 @@ class donation_controller extends Controller
             'Authorization' => 'Bearer ' . $supabaseKey,
         ];
 
-        // =====================================================
-        // GET USER DONATIONS
-        // =====================================================
-
         $donationResponse = Http::withHeaders($headers)
             ->get($supabaseUrl . '/rest/v1/donations_table', [
                 'select' => '*',
@@ -160,7 +179,6 @@ class donation_controller extends Controller
                 'status' => $donationResponse->status(),
                 'body' => $donationResponse->body()
             ]);
-            
 
             return view('Volunteers.donationhistory', [
                 'donations' => []
@@ -168,10 +186,6 @@ class donation_controller extends Controller
         }
 
         $donationsRaw = collect($donationResponse->json());
-
-        // =====================================================
-        // GET NGO INFORMATION
-        // =====================================================
 
         $ngoResponse = Http::withHeaders($headers)
             ->get($supabaseUrl . '/rest/v1/ngo_profile', [
@@ -185,10 +199,6 @@ class donation_controller extends Controller
             $ngoMap = collect($ngoResponse->json())
                 ->keyBy('id');
         }
-
-        // =====================================================
-        // ADD NGO NAME
-        // =====================================================
 
         $donations = $donationsRaw->map(function ($donation) use ($ngoMap) {
 
@@ -207,18 +217,9 @@ class donation_controller extends Controller
         );
     }
 
-
-    // =========================================================
-    // STORE DONATION
-    // =========================================================
-
     public function store(Request $request)
     {
         try {
-
-            // =================================================
-            // GET LOGGED-IN USER
-            // =================================================
 
             $userId = session('user_id');
 
@@ -230,18 +231,8 @@ class donation_controller extends Controller
                 ], 401);
             }
 
-
-            // =================================================
-            // SUPABASE SETTINGS
-            // =================================================
-
             $supabaseUrl = env('SUPABASE_URL');
             $supabaseKey = env('SUPABASE_SERVICE_KEY');
-
-
-            // =================================================
-            // LOG EVERYTHING RECEIVED
-            // =================================================
 
             Log::info('========================================');
             Log::info('DONATION SUBMISSION');
@@ -250,26 +241,6 @@ class donation_controller extends Controller
                 'type' => $request->input('type')
             ]);
             Log::info('========================================');
-
-
-            // =================================================
-            // BASIC VALIDATION ONLY
-            // =================================================
-            //
-            // IMPORTANT:
-            // Do NOT use "in:" validation here.
-            //
-            // The frontend may send:
-            //
-            // monetary
-            // Monetary
-            // MONETARY
-            // online_monetary
-            // Online Monetary
-            // ONLINE_MONETARY
-            //
-            // We normalize it below.
-            // =================================================
 
             $validated = $request->validate([
 
@@ -288,39 +259,15 @@ class donation_controller extends Controller
                 'date' => 'nullable|date',
             ]);
 
-
-            // =================================================
-            // NORMALIZE DONATION TYPE
-            // =================================================
-
             $rawType = trim($validated['type']);
 
             $normalizedType = strtolower($rawType);
-
-            /*
-             * Convert spaces and hyphens to underscores.
-             *
-             * Examples:
-             *
-             * Online Monetary
-             * Online-Monetary
-             * ONLINE MONETARY
-             *
-             * all become:
-             *
-             * online_monetary
-             */
 
             $normalizedType = str_replace(
                 [' ', '-'],
                 '_',
                 $normalizedType
             );
-
-
-            // =================================================
-            // DONATION TYPE MAP
-            // =================================================
 
             $typeMap = [
 
@@ -336,11 +283,6 @@ class donation_controller extends Controller
                 'reusable' =>
                     'REUSABLE',
             ];
-
-
-            // =================================================
-            // CHECK TYPE
-            // =================================================
 
             if (!isset($typeMap[$normalizedType])) {
 
@@ -361,18 +303,8 @@ class donation_controller extends Controller
                 ], 422);
             }
 
-
-            // =================================================
-            // FINAL DATABASE TYPE
-            // =================================================
-
             $donationType =
                 $typeMap[$normalizedType];
-
-
-            // =================================================
-            // GET DONOR ACCOUNT
-            // =================================================
 
             $accountResponse = Http::withHeaders([
 
@@ -395,7 +327,6 @@ class donation_controller extends Controller
                         1
                 ]
             );
-
 
             if (!$accountResponse->successful()) {
 
@@ -420,15 +351,9 @@ class donation_controller extends Controller
                 ], 500);
             }
 
-
-            // =================================================
-            // GET ACCOUNT DATA
-            // =================================================
-
             $accountData = collect(
                 $accountResponse->json()
             )->first();
-
 
             if (!$accountData) {
 
@@ -442,11 +367,6 @@ class donation_controller extends Controller
                 ], 404);
             }
 
-
-            // =================================================
-            // CREATE SOURCE / DONOR NAME
-            // =================================================
-
             $source = trim(
 
                 ($accountData['first_name'] ?? '') .
@@ -455,16 +375,10 @@ class donation_controller extends Controller
 
             );
 
-
             if ($source === '') {
 
                 $source = 'Unknown User';
             }
-
-
-            // =================================================
-            // PREPARE DONATION DATA
-            // =================================================
 
             $donationData = [
 
@@ -497,16 +411,6 @@ class donation_controller extends Controller
                     'Pending',
             ];
 
-
-            // =================================================
-            // REFERENCE NUMBER
-            // =================================================
-            //
-            // Mainly used for ONLINE_MONETARY.
-            //
-            // Only add it when the frontend actually sends it.
-            // =================================================
-
             if (
                 isset($validated['reference_no']) &&
                 trim($validated['reference_no']) !== ''
@@ -516,20 +420,10 @@ class donation_controller extends Controller
                     trim($validated['reference_no']);
             }
 
-
-            // =================================================
-            // LOG FINAL DATA
-            // =================================================
-
             Log::info(
                 'Final donation data:',
                 $donationData
             );
-
-
-            // =================================================
-            // INSERT INTO SUPABASE
-            // =================================================
 
             $response = Http::withHeaders([
 
@@ -580,18 +474,8 @@ class donation_controller extends Controller
                 ], 500);
             }
 
-
-            // =================================================
-            // GET SAVED DONATION
-            // =================================================
-
             $savedDonation =
                 $response->json();
-
-
-            // =================================================
-            // SUCCESS LOG
-            // =================================================
 
             Log::info(
                 'Donation created successfully',
@@ -600,11 +484,6 @@ class donation_controller extends Controller
                         $savedDonation
                 ]
             );
-
-
-            // =================================================
-            // RETURN SUCCESS
-            // =================================================
 
             return response()->json([
 
@@ -618,12 +497,7 @@ class donation_controller extends Controller
 
             ]);
 
-
         } catch (ValidationException $e) {
-
-            // =================================================
-            // VALIDATION ERROR
-            // =================================================
 
             Log::error(
                 'Donation validation failed',
@@ -635,7 +509,6 @@ class donation_controller extends Controller
                         $request->all()
                 ]
             );
-
 
             return response()->json([
 
@@ -651,12 +524,7 @@ class donation_controller extends Controller
 
             ], 422);
 
-
         } catch (\Exception $e) {
-
-            // =================================================
-            // GENERAL ERROR
-            // =================================================
 
             Log::error(
                 'Donation error',
@@ -672,7 +540,6 @@ class donation_controller extends Controller
                 ]
             );
 
-
             return response()->json([
 
                 'success' => false,
@@ -684,8 +551,6 @@ class donation_controller extends Controller
             ], 500);
         }
     }
-
-    
 
 public function updateStatus(Request $request, $id)
 {
@@ -722,7 +587,6 @@ public function updateStatus(Request $request, $id)
     ];
 
     try {
-        // 1. Retrieve the donation belonging to this NGO.
         $response = Http::withHeaders($headers)
             ->get($supabaseUrl . '/rest/v1/donations_table', [
                 'select' => 'id,ngo_id,account_id,type,amount,unit,description,status',
@@ -752,10 +616,8 @@ public function updateStatus(Request $request, $id)
             ], 404);
         }
 
-        // Prevent duplicate notifications for an already-confirmed donation.
         $alreadyConfirmed = ($donation['status'] ?? '') === 'Confirmed';
 
-        // 2. Update the donation status.
         $updateResponse = Http::withHeaders($headers)
             ->withQueryParameters([
                 'id' => 'eq.' . $id,
@@ -788,7 +650,6 @@ public function updateStatus(Request $request, $id)
             ], 404);
         }
 
-        // 3. Only create a notification when the status becomes Confirmed.
         if ($validated['status'] !== 'Confirmed') {
             return response()->json([
                 'success' => true,
@@ -807,10 +668,8 @@ public function updateStatus(Request $request, $id)
             ]);
         }
 
-        // IMPORTANT: The recipient is the donor, not the logged-in NGO user.
         $donorUserId = $updatedDonation['account_id'] ?? null;
 
-        // If the donation has no donor account, skip both inserts.
         if (empty($donorUserId)) {
             Log::info('Donation confirmed without a donor account; notification skipped.', [
                 'donation_id' => $id,
@@ -819,12 +678,11 @@ public function updateStatus(Request $request, $id)
             return response()->json([
                 'success' => true,
                 'notification_created' => false,
-                'message' => 'Donation confirmed. No notification was created because the donor account is missing.',
+                'message' => 'Donation confirmed.',
                 'donation' => $updatedDonation,
             ]);
         }
 
-        // 4. Prepare the notification message.
         $description = trim($updatedDonation['description'] ?? '');
         $amount = $updatedDonation['amount'] ?? null;
         $unit = trim($updatedDonation['unit'] ?? '');
@@ -845,19 +703,24 @@ public function updateStatus(Request $request, $id)
             $message .= '.';
         }
 
-        // 5. Insert the notification.
-        $notificationResponse = Http::withHeaders($headers)
-            ->post(
-                $supabaseUrl . '/rest/v1/notifications',
-                [
-                    'title' => 'Donation Received',
-                    'message' => $message,
-                    'type' => 'Donation',
-                    'reference_id' => $updatedDonation['id'],
-                    'related_id' => null,
-                    'created_at' => now()->toIso8601String(),
-                ]
-            );
+        $notificationResponse = Http::withHeaders(array_merge(
+            $headers,
+            [
+                'Content-Type' => 'application/json',
+                'Prefer' => 'return=representation',
+            ]
+        ))->post(
+            $supabaseUrl . '/rest/v1/notifications',
+            [
+                'user_id' => (int) $donorUserId,
+                'title' => 'Donation Received',
+                'message' => $message,
+                'type' => 'Donation',
+                'reference_id' => $updatedDonation['id'],
+                'related_id' => null,
+                'created_at' => now()->toIso8601String(),
+            ]
+        );
 
         if (!$notificationResponse->successful()) {
             Log::error('Donation notification creation failed.', [
@@ -895,7 +758,6 @@ public function updateStatus(Request $request, $id)
             ]);
         }
 
-        // 6. Save unread status for the donor only.
         $statusResponse = Http::withHeaders($headers)
             ->post(
                 $supabaseUrl . '/rest/v1/notification_status',

@@ -5,6 +5,7 @@
     <div id="ngoModalBox"
          class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl transform scale-95 transition duration-200">
 
+        <!-- HEADER -->
         <div class="sticky top-0 bg-white border-b px-8 py-6 flex items-center justify-between">
 
             <div>
@@ -27,12 +28,16 @@
 
         </div>
 
+
+        <!-- FORM -->
         <form action="<?php echo e(url('/sm-ngos/update')); ?>" method="POST">
 
             <?php echo csrf_field(); ?>
             <?php echo method_field('PATCH'); ?>
 
             <div class="p-8 space-y-6">
+
+                <!-- ORGANIZATION NAME -->
                 <div>
                     <label class="block text-sm font-semibold text-[#0e243a] mb-2">
                         Organization Name
@@ -49,6 +54,8 @@
                     >
                 </div>
 
+
+                <!-- DESCRIPTION -->
                 <div>
                     <label class="block text-sm font-semibold text-[#0e243a] mb-2">
                         Organization Description
@@ -64,6 +71,8 @@
                     ><?php echo e($ngo->description ?? ''); ?></textarea>
                 </div>
 
+
+                <!-- CONTACT NUMBER -->
                 <div>
                     <label class="block text-sm font-semibold text-[#0e243a] mb-2">
                         Contact Number
@@ -80,6 +89,8 @@
                     >
                 </div>
 
+
+                <!-- ADDRESS -->
                 <div>
                     <label class="block text-sm font-semibold text-[#0e243a] mb-2">
                         Complete Address
@@ -97,6 +108,8 @@
 
             </div>
 
+
+            <!-- FOOTER -->
             <div class="border-t px-8 py-5 flex justify-end gap-3">
 
                 <button

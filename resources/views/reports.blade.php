@@ -15,7 +15,6 @@
 
     $dateQuery = array_filter(['from' => $from, 'to' => $to]);
 
-    // Logo embedded as base64. Skipped if GD is missing or the controller says no logo.
     $logoPath = public_path('images/suhayLogo.png');
     $logoData = (($useLogo ?? true) && extension_loaded('gd') && file_exists($logoPath))
         ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
@@ -23,9 +22,6 @@
 @endphp
 
 @if($isPdf)
-{{-- ================================================= --}}
-{{-- PDF VERSION (one card per file)                   --}}
-{{-- ================================================= --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,7 +39,6 @@
 
         table { width: 100%; border-collapse: collapse; }
 
-        /* ---------- BRAND HEADER ---------- */
         .brand { margin-bottom: 10px; }
         .brand td { vertical-align: middle; }
         .brand .logo-cell { width: 120px; padding-right: 16px; }
@@ -68,7 +63,6 @@
             margin: 6px 0 12px 0;
         }
 
-        /* ---------- REPORT INFO ---------- */
         .info-title { font-size: 16px; font-weight: bold; color: #0e243a; }
         .info-ngo   { font-size: 11px; font-weight: bold; color: #d39a11; margin-top: 2px; }
         .info-meta  { font-size: 8.5px; color: #6b7280; margin-top: 5px; }
@@ -125,7 +119,6 @@
         SUHAY · {{ $ngoName }} · {{ $section['title'] }} · Generated {{ $generatedAt }}
     </div>
 
-    {{-- BRAND HEADER: logo | thin line | REPORTS --}}
     <table class="brand">
         <tr>
             <td class="logo-cell">
@@ -144,7 +137,6 @@
 
     <div class="brand-rule"></div>
 
-    {{-- REPORT INFO --}}
     <div class="info-title">{{ $section['title'] }}</div>
     <div class="info-ngo">{{ $ngoName }}</div>
     <div class="info-meta">
@@ -206,9 +198,6 @@
 </html>
 
 @else
-{{-- ================================================= --}}
-{{-- SCREEN VERSION                                    --}}
-{{-- ================================================= --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -223,7 +212,6 @@
         rel="stylesheet"
     >
 
-    {{-- FLATPICKR (date picker) --}}
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css"
@@ -237,24 +225,14 @@
         .report-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
         .report-scroll::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 9999px; }
 
-        /* Indeterminate progress bar (downloading modal) */
-        @keyframes slideBar {
-            0%   { transform: translateX(-100%); }
-            100% { transform: translateX(350%); }
+        .toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
-        .progress-bar { animation: slideBar 1.2s ease-in-out infinite; }
-
-        /* Arrow dropping into the tray (downloading modal) */
-        @keyframes dropArrow {
-            0%   { transform: translateY(-10px); opacity: 0; }
-            40%  { opacity: 1; }
-            100% { transform: translateY(10px);  opacity: 0; }
+        .toast-hidden {
+            opacity: 0;
+            transform: translateY(12px);
         }
-        .drop-arrow { animation: dropArrow 1.1s ease-in infinite; }
 
-        /* ============================================= */
-        /* SUHAY DATE PICKER (flatpickr theme)           */
-        /* ============================================= */
         .flatpickr-calendar {
             font-family: 'Poppins', sans-serif;
             width: 340px;
@@ -267,7 +245,6 @@
         .flatpickr-calendar:before,
         .flatpickr-calendar:after { display: none; }
 
-        /* Header: arrows + month dropdown + year */
         .flatpickr-months { align-items: center; margin-bottom: 6px; }
         .flatpickr-months .flatpickr-month {
             height: 44px;
@@ -306,7 +283,7 @@
             color: #0e243a;
         }
         .numInputWrapper:hover { background: transparent; }
-        .numInputWrapper span { display: none; } /* hide the tiny year up/down arrows */
+        .numInputWrapper span { display: none; }
 
         .flatpickr-months .flatpickr-prev-month,
         .flatpickr-months .flatpickr-next-month {
@@ -318,7 +295,6 @@
         .flatpickr-months .flatpickr-prev-month:hover svg,
         .flatpickr-months .flatpickr-next-month:hover svg { fill: #d39a11; }
 
-        /* Weekday labels */
         .flatpickr-weekdays { height: 34px; margin-bottom: 2px; }
         span.flatpickr-weekday {
             font-family: 'Poppins', sans-serif;
@@ -328,7 +304,6 @@
             background: transparent;
         }
 
-        /* Grid sizing */
         .flatpickr-innerContainer,
         .flatpickr-rContainer,
         .flatpickr-days,
@@ -357,7 +332,6 @@
             border-color: #fdf3cf;
         }
 
-        /* Days from other months */
         .flatpickr-day.prevMonthDay,
         .flatpickr-day.nextMonthDay {
             color: #d1d5db;
@@ -368,7 +342,6 @@
             border-color: #f9fafb;
         }
 
-        /* Today (outlined circle) */
         .flatpickr-day.today {
             border-color: #6b7280;
             background: transparent;
@@ -379,7 +352,6 @@
             color: #1f2937;
         }
 
-        /* Selected (yellow filled circle) */
         .flatpickr-day.selected,
         .flatpickr-day.selected:hover,
         .flatpickr-day.selected.prevMonthDay,
@@ -390,7 +362,6 @@
             font-weight: 700;
         }
 
-        /* Disabled (outside allowed From/To range) */
         .flatpickr-day.flatpickr-disabled,
         .flatpickr-day.flatpickr-disabled:hover {
             color: #e5e7eb;
@@ -399,7 +370,6 @@
             cursor: not-allowed;
         }
 
-        /* Date input look */
         .date-input {
             width: 11rem;
             background: #ffffff;
@@ -418,9 +388,6 @@
 
         @include('components.header', ['title' => 'Reports'])
 
-        {{-- ================================================= --}}
-        {{-- BANNER                                            --}}
-        {{-- ================================================= --}}
         <div class="bg-[#0e243a] text-white rounded-2xl p-6 mb-6">
             <p class="text-sm text-gray-300">{{ $roleLabel }} Report</p>
             <h2 class="text-2xl font-bold mt-1">{{ $report['title'] }}</h2>
@@ -430,9 +397,6 @@
             </p>
         </div>
 
-        {{-- ================================================= --}}
-        {{-- DATE FILTER                                       --}}
-        {{-- ================================================= --}}
         @if($showFilter)
             <form
                 id="reportFilter"
@@ -475,16 +439,12 @@
             </form>
         @endif
 
-        {{-- ================================================= --}}
-        {{-- REPORT CARDS                                      --}}
-        {{-- ================================================= --}}
         <div id="reportCards" class="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
             @foreach($report['sections'] as $section)
                 <div class="bg-white rounded-2xl shadow-sm p-6 flex flex-col
                             {{ $loop->last && $loop->count % 2 === 1 ? 'xl:col-span-2' : '' }}">
 
-                    {{-- CARD HEADER --}}
                     <div class="flex justify-between items-start gap-4">
                         <div>
                             <h2 class="text-lg font-bold text-[#0e243a]">{{ $section['title'] }}</h2>
@@ -494,7 +454,6 @@
                             @endif
                         </div>
 
-                        {{-- DOWNLOAD BUTTONS (PDF + Excel) --}}
                         <div class="flex flex-shrink-0 flex-wrap justify-end gap-2">
                             <a
                                 href="{{ url('/sm-reports/download') . '?' . http_build_query($dateQuery + ['section' => $section['key']]) }}"
@@ -516,7 +475,6 @@
                         </div>
                     </div>
 
-                    {{-- MINI STATS --}}
                     @if(!empty($section['stats']))
                         <div class="flex flex-wrap gap-3 mt-4">
                             @foreach($section['stats'] as $stat)
@@ -528,7 +486,6 @@
                         </div>
                     @endif
 
-                    {{-- TABLE (scrolls inside the card) --}}
                     <div class="report-scroll overflow-auto max-h-80 mt-4 border border-gray-100 rounded-xl">
                         <table class="w-full text-sm">
                             <thead class="sticky top-0 bg-[#0e243a] text-white">
@@ -584,9 +541,6 @@
 
 </div>
 
-{{-- ================================================= --}}
-{{-- LOADING MODAL (same style as logout modal, bigger) --}}
-{{-- ================================================= --}}
 <div id="loadingModal"
      class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
     <div class="bg-white rounded-3xl p-12 w-[480px] max-w-[92vw] text-center shadow-lg">
@@ -597,35 +551,8 @@
     </div>
 </div>
 
-{{-- ================================================= --}}
-{{-- DOWNLOADING MODAL (same size as loading modal)    --}}
-{{-- Title changes to "Downloading PDF..." / "Downloading Excel..." --}}
-{{-- ================================================= --}}
-<div id="downloadModal"
-     class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-3xl p-12 w-[480px] max-w-[92vw] text-center shadow-lg">
-
-        <div class="mx-auto mb-6 w-24 h-24 rounded-full bg-[#0e243a]
-                    flex items-center justify-center">
-            <svg class="w-12 h-12 text-[#f2c94c]" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2.2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <g class="drop-arrow">
-                    <path d="M12 3v11"/>
-                    <path d="M7 10l5 5 5-5"/>
-                </g>
-                <path d="M4 19h16"/>
-            </svg>
-        </div>
-
-        <h2 id="downloadTitle" class="text-2xl font-bold text-[#0e243a]">Downloading PDF...</h2>
-        <p class="text-base text-gray-500 mt-3">Preparing your report, please wait.</p>
-
-        <div class="relative w-full h-2 bg-gray-200 rounded-full overflow-hidden mt-6">
-            <div class="progress-bar absolute top-0 left-0 h-2 w-1/3 bg-[#d39a11] rounded-full"></div>
-        </div>
-    </div>
-</div>
+<div id="toastContainer"
+     class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
 
 @include('components.logout-modal')
 
@@ -634,8 +561,8 @@
 <script>
     (function () {
         const baseUrl       = "{{ url('/sm-reports') }}";
-        const loadingModal  = document.getElementById('loadingModal');
-        const downloadModal = document.getElementById('downloadModal');
+        const loadingModal   = document.getElementById('loadingModal');
+        const toastContainer = document.getElementById('toastContainer');
 
         function show(modal) {
             modal.classList.remove('hidden');
@@ -649,17 +576,14 @@
 
         const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-        /* ---------------------------------------------- */
-        /* DATE PICKERS (From / To)                       */
-        /* ---------------------------------------------- */
         const form = document.getElementById('reportFilter');
         let fromPicker = null;
         let toPicker   = null;
 
         if (form && window.flatpickr) {
             const common = {
-                dateFormat: 'Y-m-d',      // value sent to the server
-                altInput: true,           // what the user sees
+                dateFormat: 'Y-m-d',
+                altInput: true,
                 altFormat: 'm/d/Y',
                 altInputClass: 'date-input border border-gray-300 rounded-lg px-3 py-2 text-sm',
                 disableMobile: true,
@@ -670,7 +594,6 @@
             fromPicker = flatpickr('#fromDate', {
                 ...common,
                 onChange: function (selectedDates) {
-                    // "To" can't be earlier than "From"
                     toPicker.set('minDate', selectedDates[0] || null);
                 }
             });
@@ -678,28 +601,23 @@
             toPicker = flatpickr('#toDate', {
                 ...common,
                 onChange: function (selectedDates) {
-                    // "From" can't be later than "To"
                     fromPicker.set('maxDate', selectedDates[0] || null);
                 }
             });
 
-            // Apply limits for values already filled in (after page load)
             const fromVal = document.getElementById('fromDate').value;
             const toVal   = document.getElementById('toDate').value;
             if (fromVal) toPicker.set('minDate', fromVal);
             if (toVal)   fromPicker.set('maxDate', toVal);
         }
 
-        /* ---------------------------------------------- */
-        /* APPLY / RESET DATE FILTER                      */
-        /* ---------------------------------------------- */
         async function loadReport(url) {
             show(loadingModal);
 
             try {
                 const [res] = await Promise.all([
                     fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }),
-                    sleep(900) // keep the modal visible so it doesn't just flash
+                    sleep(900)
                 ]);
 
                 if (!res.ok) throw new Error('Request failed');
@@ -725,8 +643,8 @@
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
 
-                const from = document.getElementById('fromDate').value; // Y-m-d
-                const to   = document.getElementById('toDate').value;   // Y-m-d
+                const from = document.getElementById('fromDate').value;
+                const to   = document.getElementById('toDate').value;
 
                 if (from && to && from > to) {
                     alert('"From" date must not be later than "To" date.');
@@ -754,36 +672,68 @@
             });
         }
 
-        /* ---------------------------------------------- */
-        /* DOWNLOAD PDF / EXCEL (with downloading modal)  */
-        /* Works for every card, even after Apply/Reset   */
-        /* ---------------------------------------------- */
-        let downloading = false;
+        function showToast(title, message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className =
+                'toast toast-hidden pointer-events-auto flex items-start gap-3 bg-white rounded-2xl shadow-lg ' +
+                'border-l-4 px-5 py-4 w-[340px] max-w-[90vw] ' +
+                (isError ? 'border-red-500' : 'border-[#d39a11]');
+
+            const icon = document.createElement('div');
+            icon.className =
+                'flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center ' +
+                (isError ? 'bg-red-100 text-red-600' : 'bg-[#0e243a] text-[#f2c94c]');
+            icon.innerHTML = isError
+                ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>'
+                : '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>';
+
+            const text = document.createElement('div');
+
+            const titleEl = document.createElement('p');
+            titleEl.className = 'text-sm font-bold text-[#0e243a]';
+            titleEl.textContent = title;
+
+            const messageEl = document.createElement('p');
+            messageEl.className = 'text-xs text-gray-500 mt-1';
+            messageEl.textContent = message;
+
+            text.appendChild(titleEl);
+            text.appendChild(messageEl);
+            toast.appendChild(icon);
+            toast.appendChild(text);
+            toastContainer.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('toast-hidden'));
+
+            setTimeout(() => {
+                toast.classList.add('toast-hidden');
+                setTimeout(() => toast.remove(), 300);
+            }, isError ? 5000 : 2500);
+        }
 
         document.addEventListener('click', async function (e) {
             const btn = e.target.closest('.download-btn');
             if (!btn) return;
 
             e.preventDefault();
-            if (downloading) return;
-            downloading = true;
+            if (btn.dataset.busy === '1') return;
+            btn.dataset.busy = '1';
+            btn.classList.add('opacity-60', 'cursor-wait');
 
-            const label   = btn.dataset.label || 'PDF';   // "PDF" or "Excel"
+            const label   = btn.dataset.label || 'PDF';
             const isExcel = label === 'Excel';
 
-            document.getElementById('downloadTitle').textContent = 'Downloading ' + label + '...';
-            show(downloadModal);
+            showToast(
+                'Downloading ' + label + '...',
+                'Your report is being prepared. You can keep using the page.'
+            );
 
             try {
-                const [res] = await Promise.all([
-                    fetch(btn.href, { credentials: 'same-origin' }),
-                    sleep(900)
-                ]);
+                const res = await fetch(btn.href, { credentials: 'same-origin' });
 
                 const type = res.headers.get('Content-Type') || '';
                 const typeOk = isExcel ? type.includes('spreadsheetml') : type.includes('pdf');
 
-                // Server error or wrong file type (e.g. redirected to login)
                 if (!res.ok || !typeOk) {
                     const body = await res.text();
                     console.error(label + ' download failed:', res.status, body.slice(0, 1500));
@@ -808,10 +758,14 @@
                 link.remove();
                 setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
             } catch (err) {
-                alert('Could not download the ' + label + ' file.\n\n' + err.message);
+                showToast(
+                    'Could not download the ' + label + ' file',
+                    'Please try again. ' + err.message,
+                    true
+                );
             } finally {
-                hide(downloadModal);
-                downloading = false;
+                btn.dataset.busy = '';
+                btn.classList.remove('opacity-60', 'cursor-wait');
             }
         });
     })();

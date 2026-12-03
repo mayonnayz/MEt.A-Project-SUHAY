@@ -27,10 +27,12 @@
 
         </div>
 
-        <form action="{{ url('/sm-ngos/update') }}" method="POST">
-
+            <form
+                action="{{ url('/update-ngo') }}"
+                method="POST"
+                onsubmit="return confirmEditNgo(event, this)"
+            >            
             @csrf
-            @method('PATCH')
 
             <div class="p-8 space-y-6">
                 <div>
@@ -49,6 +51,8 @@
                     >
                 </div>
 
+
+                <!-- DESCRIPTION -->
                 <div>
                     <label class="block text-sm font-semibold text-[#0e243a] mb-2">
                         Organization Description
@@ -64,6 +68,8 @@
                     >{{ $ngo->description ?? '' }}</textarea>
                 </div>
 
+
+                <!-- CONTACT NUMBER -->
                 <div>
                     <label class="block text-sm font-semibold text-[#0e243a] mb-2">
                         Contact Number
@@ -80,6 +86,7 @@
                     >
                 </div>
 
+                <!-- ADDRESS -->
                 <div>
                     <label class="block text-sm font-semibold text-[#0e243a] mb-2">
                         Complete Address
@@ -111,8 +118,8 @@
                 <button
                     type="submit"
                     class="px-7 py-3 rounded-xl font-bold
-                           bg-[#f2c94c] text-[#0e243a]
-                           hover:bg-[#e6bd43] transition"
+                        bg-[#f2c94c] text-[#0e243a]
+                        hover:bg-[#e6bd43] transition"
                 >
                     Save Changes
                 </button>

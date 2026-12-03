@@ -159,7 +159,6 @@
                         </div>
 
                     </div>
-
                 </div>
 
                 <div class="px-5 sm:px-7 py-5 bg-[#fafbfc]">
@@ -508,7 +507,7 @@
                                                 APPROVED
                                             </span>
 
-                                        @elseif($status === '0')
+                                        @elseif($status === '3')
 
                                             <span
                                                 class="px-3 py-1.5
@@ -675,7 +674,6 @@
                         </div>
 
                     </div>
-
                 </div>
 
             </div>
