@@ -1,3 +1,24 @@
+
+    function confirmAddEvent(event) {
+        event.preventDefault();
+
+        const form = document.getElementById('addEventForm');
+
+        showConfirmModal({
+            title: 'Add Event',
+            message: 'Are you sure you want to add this event? Please verify that all event details and activities are correct.',
+            confirmText: 'Yes, Add Event',
+            cancelText: 'Cancel',
+
+            onConfirm: async () => {
+                HTMLFormElement.prototype.submit.call(form);
+                return true;
+            }
+        });
+
+        return false;
+    }
+
 document.addEventListener("DOMContentLoaded", function () {
     const dateInput = document.getElementById("eventDate");
 
