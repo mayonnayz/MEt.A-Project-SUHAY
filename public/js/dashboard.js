@@ -455,15 +455,11 @@ function clearUpdatePostImages() {
     clearImageError();
 }
 
-// Compatibility with existing buttons or scripts.
 function removeUpdatePostImage() {
     clearUpdatePostImages();
 }
 
 
-/* =========================================
-   UPDATE POSTS FILTER AND EXPANSION
-========================================= */
 
 let currentUpdateFilter = 'all';
 let updatePostsExpanded = false;
@@ -585,6 +581,162 @@ function closeLogoutModal() {
     modal.classList.remove('flex');
 }
 
+/* =========================================
+   GLOBAL TOAST NOTIFICATION
+========================================= */
+
+let profileToastTimeout;
+
+function showProfileToast(type, title, message) {
+
+    const toast = document.getElementById('profileToast');
+    const icon = document.getElementById('profileToastIcon');
+    const titleElement = document.getElementById('profileToastTitle');
+    const messageElement = document.getElementById('profileToastMessage');
+
+    if (!toast) return;
+
+    clearTimeout(profileToastTimeout);
+
+    if (type === 'success') {
+
+        toast.className =
+            'fixed top-5 right-5 z-[200000] flex items-center gap-3 px-5 py-4 rounded-xl shadow-xl min-w-[300px] max-w-md bg-green-50 border border-green-200 text-green-800';
+
+        icon.className =
+            'w-9 h-9 rounded-full flex items-center justify-center text-white font-bold bg-green-500';
+
+        icon.textContent = '✓';
+
+    } else {
+
+        toast.className =
+            'fixed top-5 right-5 z-[200000] flex items-center gap-3 px-5 py-4 rounded-xl shadow-xl min-w-[300px] max-w-md bg-red-50 border border-red-200 text-red-800';
+
+        icon.className =
+            'w-9 h-9 rounded-full flex items-center justify-center text-white font-bold bg-red-500';
+
+        icon.textContent = '!';
+
+    }
+
+    titleElement.textContent = title;
+    messageElement.textContent = message;
+
+    toast.classList.remove('hidden');
+
+    profileToastTimeout = setTimeout(() => {
+        hideProfileToast();
+    }, 4000);
+}
+
+function hideProfileToast() {
+
+    const toast = document.getElementById('profileToast');
+
+    if (!toast) return;
+
+    toast.classList.add('hidden');
+
+    clearTimeout(profileToastTimeout);
+}
+
+function updateActivityTimes() {
+
+    document.querySelectorAll('.activity-time[data-date]').forEach(element => {
+
+        const dateValue = element.dataset.date;
+
+        if (!dateValue) {
+            element.textContent = 'No date';
+            return;
+        }
+
+        const activityDate = new Date(dateValue);
+        const now = new Date();
+
+        const difference = Math.floor((now - activityDate) / 1000);
+
+        if (isNaN(difference)) {
+            element.textContent = 'Invalid date';
+            return;
+        }
+
+        if (difference < 0) {
+            element.textContent = 'Just now';
+            return;
+        }
+
+        const minutes = Math.floor(difference / 60);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+
+        if (difference < 60) {
+            element.textContent = 'Just now';
+        } else if (minutes < 60) {
+            element.textContent = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+        } else if (hours < 24) {
+            element.textContent = `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+        } else if (days < 30) {
+            element.textContent = `${days} ${days === 1 ? 'day' : 'days'} ago`;
+        } else {
+            element.textContent = activityDate.toLocaleDateString('en-PH', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+    });
+}
+
+// Update immediately when the page loads.
+updateActivityTimes();
+
+// Refresh every 60 seconds.
+setInterval(updateActivityTimes, 60000);
+/* =========================================
+   PROFILE MODAL
+========================================= */
+
+function openProfileModal() {
+    const modal = document.getElementById('profileModal');
+
+    if (!modal) {
+        console.error('Profile modal not found.');
+        return;
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeProfileModal() {
+    const modal = document.getElementById('profileModal');
+
+    if (!modal) return;
+
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.getElementById('closeProfileModal')
+        ?.addEventListener('click', closeProfileModal);
+
+    document.getElementById('cancelProfileModal')
+        ?.addEventListener('click', closeProfileModal);
+
+    // Close when clicking the dark background.
+    document.getElementById('profileModal')
+        ?.addEventListener('click', function (event) {
+            if (event.target === this) {
+                closeProfileModal();
+            }
+        });
+
+});
 
 /* =========================================
    INITIALIZE
@@ -617,3 +769,4 @@ fetch(url, {
         'X-CSRF-TOKEN': csrfToken
     }
 });
+

@@ -124,10 +124,15 @@
                     <h2 class="font-bold text-[#0e243a]">ACCOUNT DETAILS</h2>
                 </div>
 
-                <form method="POST" action="/volunteer/update-account">
+                <form method="POST"
+                    action="/volunteer/update-account"
+                    id="updateAccountForm"
+                    onsubmit="return confirmUpdateAccount(event)">
+
                     @csrf
 
                     <div class="grid grid-cols-2 text-sm">
+
                         <div class="bg-[#0e243a] text-white px-3 py-2 border">
                             First Name
                         </div>
@@ -149,6 +154,7 @@
                             <input type="email"
                                 name="email"
                                 value="{{ data_get($user, 'email') }}"
+                                required
                                 class="w-full bg-transparent outline-none">
                         </div>
 
@@ -158,7 +164,7 @@
                         <div class="px-3 py-2 border bg-gray-50">
                             <input type="password"
                                 name="password"
-                                placeholder="*****"
+                                placeholder="Leave blank to keep current password"
                                 class="w-full bg-transparent outline-none">
                         </div>
 
@@ -192,20 +198,44 @@
                         </div>
 
                     </div>
-                        <div class="flex justify-center gap-4 mt-6">
 
-                            <button type="submit"
-                                class="bg-green-400 text-white px-4 py-2 rounded-full hover:bg-green-500">
-                                Save Changes
-                            </button>
-                        </div>
+                    <div class="flex justify-center gap-4 mt-6">
+
+                        <button type="submit"
+                                class="bg-green-400 text-white px-4 py-2 rounded-full hover:bg-green-500 transition">
+                            Save Changes
+                        </button>
+
+                    </div>
+
                 </form>
             </div>
         </div>
     </div>
-    @include('components.logout-modal')
-</div>
+<!-- PROFILE TOAST -->
+<div id="profileToast"
+     class="fixed top-5 right-5 z-[200000] hidden
+            items-center gap-3 px-5 py-4 rounded-xl shadow-xl
+            min-w-[300px] max-w-md transition-all duration-300">
 
+    <div id="profileToastIcon"
+         class="w-9 h-9 rounded-full flex items-center justify-center
+                text-white font-bold">
+        ✓
+    </div>
+
+    <div class="flex-1">
+        <p id="profileToastTitle" class="font-semibold text-sm"></p>
+        <p id="profileToastMessage" class="text-xs mt-1"></p>
+    </div>
+
+    <button type="button"
+            onclick="hideProfileToast()"
+            class="text-lg opacity-70 hover:opacity-100">
+        &times;
+    </button>
+</div>
+</div>
 
 <script>
     function openLogoutModal() {
@@ -216,7 +246,51 @@
     function closeLogoutModal() {
         document.getElementById('logoutModal').classList.add('hidden');
     }
+
+    // Confirm Volunteer Account Update
+window.confirmUpdateAccount = function(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById('updateAccountForm');
+
+    if (!form) {
+        console.error('Account form not found.');
+        return false;
+    }
+
+    // Validate inputs before showing confirmation.
+    if (!form.reportValidity()) {
+        return false;
+    }
+
+    window.showConfirmModal({
+        title: 'Save Account Changes',
+        message: 'Are you sure you want to save your updated account details?',
+        confirmText: 'Yes, Save Changes',
+        cancelText: 'Cancel',
+
+        onConfirm: async () => {
+
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            // Submit the account update form.
+            form.submit();
+
+            return true;
+        }
+    });
+
+    return false;
+};
 </script>
 
+    @include('components.confirm-modal')
+    @include('components.confirm-modal-script')
+    @include('components.logout-modal')
 </body>
 </html>

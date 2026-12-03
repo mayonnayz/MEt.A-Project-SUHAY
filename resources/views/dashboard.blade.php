@@ -61,6 +61,29 @@
 
 </div>
 
+<!-- PROFILE TOAST -->
+<div id="profileToast"
+     class="fixed top-5 right-5 z-[200000] hidden
+            items-center gap-3 px-5 py-4 rounded-xl shadow-xl
+            min-w-[300px] max-w-md transition-all duration-300">
+
+    <div id="profileToastIcon"
+         class="w-9 h-9 rounded-full flex items-center justify-center
+                text-white font-bold">
+        ✓
+    </div>
+
+    <div class="flex-1">
+        <p id="profileToastTitle" class="font-semibold text-sm"></p>
+        <p id="profileToastMessage" class="text-xs mt-1"></p>
+    </div>
+
+    <button type="button"
+            onclick="hideProfileToast()"
+            class="text-lg opacity-70 hover:opacity-100">
+        &times;
+    </button>
+</div>
         <div
             class="grid grid-cols-1
                    sm:grid-cols-2
@@ -845,7 +868,15 @@
                                 {{ $activity->description }}
                             </p>
 
-                         <p class="text-xs text-gray-400">
+                         <p
+                            class="text-xs text-gray-400 activity-time"
+                            data-date="{{ $activity->date
+                                ? \Carbon\Carbon::parse($activity->date, 'UTC')
+                                    ->setTimezone('Asia/Manila')
+                                    ->toIso8601String()
+                                : ''
+                            }}"
+                        >
                             {{ $activity->date
                                 ? \Carbon\Carbon::parse($activity->date, 'UTC')
                                     ->setTimezone('Asia/Manila')
@@ -889,5 +920,26 @@
 @include('components.confirm-modal-script')
 
 <script src="{{ asset('js/dashboard.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    @if(session('success'))
+        showProfileToast(
+            'success',
+            'Success!',
+            @json(session('success'))
+        );
+    @endif
+
+    @if(session('error'))
+        showProfileToast(
+            'error',
+            'Something went wrong!',
+            @json(session('error'))
+        );
+    @endif
+
+});
+</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <div
     id="profileModal"
     data-profile-url="{{ route('profile.show') }}"
-    class="hidden fixed inset-0 bg-black/50 z-[100000]
+    class="hidden fixed inset-0 bg-black/50 z-[9999]
            items-center justify-center p-4"
 >
     <div
@@ -42,6 +42,7 @@
                 action="{{ route('profile.update') }}"
                 method="POST"
                 enctype="multipart/form-data"
+                onsubmit="return confirmProfileUpdate(event)"
             >
                 @csrf
                 @method('PUT')
@@ -343,4 +344,5 @@
 
         </div>
     </div>
+    
 </div>
