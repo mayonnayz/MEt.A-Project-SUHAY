@@ -196,23 +196,13 @@ Route::get('/volunteer-page', [event_controller::class, 'volunteerPage'])
     ->name('volunteer.page');
 
 
-/*
-|--------------------------------------------------------------------------
-| SERVICE MANAGEMENT
-|--------------------------------------------------------------------------
-*/
+//application
 
-// Service Management main page
-Route::get('/service-management', [service_management_controller::class, 'volunteers']);
-
-// Volunteers page
-Route::get('/volunteers', [service_management_controller::class, 'volunteers']);
-
-// Deactivate volunteer
-Route::patch(
-    '/volunteers/deactivate/{id}',
-    [service_management_controller::class, 'deactivate']
-);
+Route::get('/applications', [application_controller::class, 'applications']);
+Route::patch('/applications/approve/{id}', [application_controller::class, 'approveApplication']);
+Route::patch('/applications/reject/{id}', [application_controller::class, 'rejectApplication']);
+Route::patch('/applications/restore/{id}', [application_controller::class, 'restoreApplication']);
+Route::patch('/applications/archive/{id}', [application_controller::class, 'archiveApplication']);
 
 
 /*
@@ -468,6 +458,12 @@ Route::get(
     '/inventory',
     [inventory_controller::class, 'index']
 );
+
+// Add new inventory item
+Route::post(
+    '/inventory/store',
+    [inventory_controller::class, 'store']
+)->name('inventory.store');
 
 Route::post(
     '/inventory/update/{id}',

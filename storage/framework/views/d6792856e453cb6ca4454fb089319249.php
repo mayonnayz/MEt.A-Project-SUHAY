@@ -54,4 +54,8 @@
 
         </div>
     </div>
+<<<<<<< HEAD
 </nav><?php /**PATH D:\Acads\MEt.A-Project-SUHAY\resources\views/components/navbar.blade.php ENDPATH**/ ?>
+=======
+</nav><?php /**PATH C:\Sysands\MEt.A-Project-SUHAY\resources\views/components/navbar.blade.php ENDPATH**/ ?>
+>>>>>>> c054a5b85965e9a955010e362fd96d70a81f418f

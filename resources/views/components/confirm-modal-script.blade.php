@@ -1,132 +1,193 @@
 
 <script>
-    (() => {
-        let confirmCallback = null;
-        let confirmBusy = false;
+(() => {
+    let confirmCallback = null;
+    let confirmBusy = false;
 
-        function showConfirmModal({
-            title = 'Confirm Action',
-            message = 'Are you sure you want to continue?',
-            confirmText = 'Confirm',
-            cancelText = 'Cancel',
-            showCancel = true,
-            onConfirm = null
-        } = {}) {
-            const modal = document.getElementById('confirmModal');
-            const titleElement = document.getElementById('confirmTitle');
-            const messageElement = document.getElementById('confirmMessage');
-            const yesButton = document.getElementById('confirmYesBtn');
-            const cancelButton = document.getElementById('confirmCancelBtn');
+    // Show confirmation modal
+    function showConfirmModal({
+        title = 'Confirm Action',
+        message = 'Are you sure you want to continue?',
+        confirmText = 'Confirm',
+        cancelText = 'Cancel',
+        showCancel = true,
+        onConfirm = null
+    } = {}) {
 
-            if (!modal || !titleElement || !messageElement || !yesButton || !cancelButton) {
-                console.error('Confirmation modal elements are missing.');
-                return;
-            }
+        const modal = document.getElementById('confirmModal');
+        const titleElement = document.getElementById('confirmTitle');
+        const messageElement = document.getElementById('confirmMessage');
+        const yesButton = document.getElementById('confirmYesBtn');
+        const cancelButton = document.getElementById('confirmCancelBtn');
 
-            if (confirmBusy) return;
-
-            confirmCallback = onConfirm;
-
-            titleElement.textContent = title;
-            messageElement.textContent = message;
-            yesButton.textContent = confirmText;
-            cancelButton.textContent = cancelText;
-
-            cancelButton.classList.toggle('hidden', !showCancel);
-
-            yesButton.disabled = false;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        if (!modal || !titleElement || !messageElement ||
+            !yesButton || !cancelButton) {
+            console.error('Confirmation modal elements are missing.');
+            return;
         }
 
-        function closeConfirmModal() {
-            if (confirmBusy) return;
+        if (confirmBusy) return;
 
-            const modal = document.getElementById('confirmModal');
-            const yesButton = document.getElementById('confirmYesBtn');
+        confirmCallback = onConfirm;
 
-            modal?.classList.add('hidden');
-            modal?.classList.remove('flex');
+        titleElement.textContent = title;
+        messageElement.textContent = message;
+        cancelButton.textContent = cancelText;
 
-            confirmCallback = null;
+        cancelButton.classList.toggle('hidden', !showCancel);
 
-            if (yesButton) {
-                yesButton.disabled = false;
-                yesButton.textContent = 'Confirm';
-            }
+        resetConfirmButton(confirmText);
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    // Reset confirm button
+    function resetConfirmButton(text = 'Confirm') {
+        const yesButton = document.getElementById('confirmYesBtn');
+        const spinner = document.getElementById('confirmSpinner');
+        const buttonText = document.getElementById('confirmButtonText');
+
+        if (!yesButton) return;
+
+        yesButton.disabled = false;
+        yesButton.classList.remove('opacity-70', 'cursor-not-allowed');
+
+        spinner?.classList.add('hidden');
+
+        if (buttonText) {
+            buttonText.textContent = text;
+        } else {
+            yesButton.textContent = text;
+        }
+    }
+
+    // Show loading state
+    function setConfirmLoading() {
+        const yesButton = document.getElementById('confirmYesBtn');
+        const spinner = document.getElementById('confirmSpinner');
+        const buttonText = document.getElementById('confirmButtonText');
+
+        if (!yesButton) return;
+
+        yesButton.disabled = true;
+        yesButton.classList.add('opacity-70', 'cursor-not-allowed');
+
+        spinner?.classList.remove('hidden');
+
+        if (buttonText) {
+            buttonText.textContent = 'Processing...';
+        } else {
+            yesButton.textContent = 'Processing...';
+        }
+    }
+
+    // Close modal
+    function closeConfirmModal() {
+        if (confirmBusy) return;
+
+        const modal = document.getElementById('confirmModal');
+
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+
+        confirmCallback = null;
+
+        resetConfirmButton();
+    }
+
+    // Handle confirmation button
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const yesButton = document.getElementById('confirmYesBtn');
+
+        if (!yesButton) {
+            console.error('confirmYesBtn not found.');
+            return;
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
-            const yesButton = document.getElementById('confirmYesBtn');
+        yesButton.addEventListener('click', async function () {
 
-            if (!yesButton) {
-                console.error('confirmYesBtn not found.');
-                return;
-            }
+            if (!confirmCallback || confirmBusy) return;
 
-            yesButton.addEventListener('click', async function () {
-                if (!confirmCallback || confirmBusy) return;
+            const callback = confirmCallback;
 
-                const callback = confirmCallback;
+            confirmBusy = true;
+            setConfirmLoading();
 
-                confirmBusy = true;
-                yesButton.disabled = true;
-                yesButton.textContent = 'Processing...';
+            try {
+                const result = await callback();
 
-                try {
-                    const result = await callback();
+               if (result === true || result?.success === true) {
 
-                    if (result === true || result?.success === true) {
-                        const modal = document.getElementById('confirmModal');
-
-                        modal?.classList.add('hidden');
-                        modal?.classList.remove('flex');
-
-                        confirmCallback = null;
-                    } else {
-                        yesButton.disabled = false;
-                        yesButton.textContent = 'Try Again';
-                    }
-                } catch (error) {
-                    console.error('Confirmation action failed:', error);
-
-                    yesButton.disabled = false;
-                    yesButton.textContent = 'Try Again';
-
-                    document.getElementById('confirmTitle').textContent =
-                        'Something Went Wrong';
-
-                    document.getElementById('confirmMessage').textContent =
-                        'The action could not be completed. Please try again.';
-                } finally {
                     confirmBusy = false;
+                    closeConfirmModal();
 
-                    if (!confirmCallback) {
-                        yesButton.disabled = false;
-                        yesButton.textContent = 'Confirm';
-                    }
+                } else {
+
+                    confirmBusy = false;
+                    resetConfirmButton('Try Again');
+
                 }
-            });
+
+            } catch (error) {
+
+                console.error('Confirmation action failed:', error);
+
+                confirmBusy = false;
+                resetConfirmButton('Try Again');
+
+                const titleElement = document.getElementById('confirmTitle');
+                const messageElement = document.getElementById('confirmMessage');
+
+                if (titleElement) {
+                    titleElement.textContent = 'Something Went Wrong';
+                }
+
+                if (messageElement) {
+                    messageElement.textContent =
+                        'The action could not be completed. Please try again.';
+                }
+            }
         });
+    });
 
-        window.showConfirmModal = showConfirmModal;
-        window.closeConfirmModal = closeConfirmModal;
-    })();
+    // Make functions globally accessible
+    window.showConfirmModal = showConfirmModal;
+    window.closeConfirmModal = closeConfirmModal;
+
+})();
 
 
-    
+// Handle NGO Update Post actions
 window.confirmUpdatePostAction = function (button) {
+
     const form = button.closest('form');
 
-    if (!form) return;
+    if (!form) {
+        console.error('Form not found.');
+        return;
+    }
 
     window.showConfirmModal({
         title: form.dataset.confirmTitle || 'Confirm Action',
         message: form.dataset.confirmMessage || 'Are you sure?',
         confirmText: form.dataset.confirmText || 'Confirm',
+
         onConfirm: async () => {
+
+            // Give the browser time to display the spinner
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, 200);
+                });
+            });
+
+            // Submit Laravel form
             form.submit();
+
+            // Tell the modal handler that submission was triggered.
+            // It will remain visible until the page navigates.
             return true;
         }
     });

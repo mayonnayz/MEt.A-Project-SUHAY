@@ -96,10 +96,10 @@
 
         @if(in_array($role, ['0', '1']))
 
-            <a
-                href="/service-management"
+           <a
+                href="/applications"
                 class="flex items-center gap-4 px-4 py-4 rounded-xl mx-2
-                {{ navItemActive('service-management') ? $active : $inactive }}"
+                {{ navItemActive('applications') ? $active : $inactive }}"
             >
                 <img
                     src="{{ asset('images/ServiceManagement/SMVolunteers.png') }}"
