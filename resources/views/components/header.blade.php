@@ -71,22 +71,30 @@
 
         <div class="flex items-center gap-3">
 
-            <img
-                src="{{ session('profile_picture') ?: asset('images/LoginIcons/user.png') }}"
-                alt="{{ session('user_name', 'Guest') }}"
-                class="w-10 h-10 rounded-full object-cover bg-gray-100 border border-gray-200"
-                onerror="this.onerror=null; this.src='{{ asset('images/LoginIcons/user.png') }}';"
+            <button
+                type="button"
+                id="openProfileModal"
+                class="flex items-center gap-3 hover:bg-gray-100 p-2 rounded-lg transition"
             >
+                <img
+                    src="{{ session('profile_picture') ?: asset('images/LoginIcons/user.png') }}"
+                    alt="Profile Picture"
+                    class="w-10 h-10 rounded-full object-cover bg-gray-100 border border-gray-200"
+                    onerror="this.onerror=null; this.src='{{ asset('images/LoginIcons/user.png') }}';"
+                >
 
-            <p class="text-[#0e243a] font-medium">
-                {{ session('user_name', 'Guest') }}
-            </p>
-
+                <p class="text-[#0e243a] font-medium">
+                    {{ session('user_name', 'Guest') }}
+                </p>
+            </button>
         </div>
 
     </div>
 </div>
+@include('components.profile-modal')
+@include('components.change-password-modal')
 @include('components.confirm-modal')
+<script src="{{ asset('js/header.js') }}"></script>
 
 
 <script>

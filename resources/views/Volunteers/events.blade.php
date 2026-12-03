@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -60,8 +61,10 @@
     @include('components.nav')
 
     <div class="flex-1 p-8">
+
         @include('components.header', ['title' => 'Events'])
 
+        {{-- Navigation --}}
         <div class="bg-[#0e243a] p-4 rounded-2xl flex gap-4 mb-6 flex-wrap">
 
             <a href="/volunteer/events"
@@ -76,11 +79,13 @@
 
         </div>
 
+        {{-- Main Container --}}
         <div class="bg-[#f5f5f5] rounded-[22px] border-[10px] border-[#0e243a] p-6 sm:p-8">
-            <form method="GET"
-                  action="/volunteer/events"
-                  class="mb-7">
 
+            {{-- Search and Filters --}}
+            <div class="mb-7">
+
+                {{-- Search --}}
                 <div class="flex items-center bg-white border-2 border-[#0e243a]
                             rounded-full px-5 py-2.5 shadow-sm
                             focus-within:ring-2 focus-within:ring-[#d39a11]/40">
@@ -100,8 +105,6 @@
                     <input
                         type="text"
                         id="searchInput"
-                        name="search"
-                        value="{{ request('search') }}"
                         placeholder="Search events or organizations..."
                         class="w-full outline-none bg-transparent text-sm font-medium
                                text-[#0e243a] placeholder:text-gray-400"
@@ -109,22 +112,84 @@
 
                 </div>
 
-            </form>
+                {{-- Event Filters --}}
+                <div class="flex flex-wrap gap-2 mt-5" id="eventFilters">
 
+                    <button
+                        type="button"
+                        data-filter="upcoming"
+                        aria-pressed="true"
+                        class="event-filter px-5 py-2 rounded-full text-sm font-semibold
+                               bg-[#0e243a] text-white border-2 border-[#0e243a] transition">
+                        Upcoming
+                    </button>
+
+                    <button
+                        type="button"
+                        data-filter="ongoing"
+                        aria-pressed="false"
+                        class="event-filter px-5 py-2 rounded-full text-sm font-semibold
+                               bg-white text-[#0e243a] border-2 border-[#0e243a] hover:bg-gray-100 transition">
+                        Ongoing
+                    </button>
+
+                    <button
+                        type="button"
+                        data-filter="past"
+                        aria-pressed="false"
+                        class="event-filter px-5 py-2 rounded-full text-sm font-semibold
+                               bg-white text-[#0e243a] border-2 border-[#0e243a] hover:bg-gray-100 transition">
+                        Past Events
+                    </button>
+
+                    <button
+                        type="button"
+                        data-filter="applied"
+                        aria-pressed="false"
+                        class="event-filter px-5 py-2 rounded-full text-sm font-semibold
+                               bg-white text-[#0e243a] border-2 border-[#0e243a] hover:bg-gray-100 transition">
+                        Already Applied
+                    </button>
+
+                </div>
+
+            </div>
+
+            {{-- Events List --}}
             <div id="eventsList" class="space-y-4">
 
                 @forelse($events as $event)
+
+                    @php
+                        $eventDate = \Carbon\Carbon::parse($event['date'])->toDateString();
+
+                        $today = now('Asia/Manila')->toDateString();
+
+                        $isPastEvent = $eventDate < $today;
+                        $isOngoingEvent = $eventDate === $today;
+
+                        $alreadyApplied = in_array(
+                            (string) $event['id'],
+                            array_map('strval', $applications ?? [])
+                        );
+                    @endphp
 
                     <div
                         class="event-card rounded-2xl border-2 border-[#0e243a]
                                bg-white p-5 sm:p-6 shadow-sm
                                hover:shadow-md cursor-default"
+
                         data-event-id="{{ $event['id'] }}"
+                        data-event-date="{{ $eventDate }}"
+                        data-already-applied="{{ $alreadyApplied ? '1' : '0' }}"
                     >
 
                         <div class="flex flex-col lg:flex-row lg:items-center
                                     lg:justify-between gap-5">
+
+                            {{-- Event Information --}}
                             <div class="min-w-0 flex-1">
+
                                 <div class="flex items-start gap-3 mb-3">
 
                                     <div class="w-10 h-10 rounded-xl bg-[#0e243a]
@@ -143,7 +208,6 @@
 
                                             <line x1="16" y1="2" x2="16" y2="6"></line>
                                             <line x1="8" y1="2" x2="8" y2="6"></line>
-
                                             <line x1="3" y1="10" x2="21" y2="10"></line>
 
                                         </svg>
@@ -167,9 +231,11 @@
 
                                 </div>
 
+                                {{-- Date and Organization --}}
                                 <div class="flex flex-col sm:flex-row
                                             sm:items-center gap-3 sm:gap-6
                                             text-sm text-gray-600 ml-0 sm:ml-[52px]">
+
                                     <div class="flex items-center gap-2">
 
                                         <img
@@ -202,9 +268,12 @@
 
                             </div>
 
+                            {{-- Event Actions --}}
                             <div class="flex flex-col sm:flex-row
                                         lg:flex-col xl:flex-row
                                         gap-2 sm:gap-3 lg:items-stretch">
+
+                                {{-- View Activities --}}
                                 <button
                                     type="button"
                                     class="view-activities-btn px-6 py-2.5
@@ -233,37 +302,44 @@
                                     View Activities
                                 </button>
 
-                                        @php
-                                            $alreadyApplied = in_array(
-                                                (string) $event['id'],
-                                                array_map('strval', $applications ?? [])
-                                            );
-                                        @endphp
+                                {{-- Volunteer Button --}}
+                                @if($isPastEvent)
 
-                                        @if($alreadyApplied)
+                                    <button
+                                        type="button"
+                                        disabled
+                                        class="px-6 py-2.5 rounded-full bg-gray-300
+                                               text-gray-500 font-semibold text-sm
+                                               cursor-not-allowed whitespace-nowrap">
+                                        Event Ended
+                                    </button>
 
-                                            <button
-                                                type="button"
-                                                disabled
-                                                class="px-6 py-2.5 rounded-full bg-gray-300
-                                                    text-gray-500 font-semibold text-sm
-                                                    cursor-not-allowed whitespace-nowrap">
-                                                Already Applied
-                                            </button>
+                                @elseif($alreadyApplied)
 
-                                        @else
+                                    <button
+                                        type="button"
+                                        disabled
+                                        class="px-6 py-2.5 rounded-full bg-gray-300
+                                               text-gray-500 font-semibold text-sm
+                                               cursor-not-allowed whitespace-nowrap">
+                                        Already Applied
+                                    </button>
 
-                                            <button
-                                                type="button"
-                                                class="volunteer-now-btn px-6 py-2.5 rounded-full
-                                                    bg-[#d39a11] text-white font-semibold text-sm
-                                                    hover:bg-[#c2870d] transition text-center
-                                                    whitespace-nowrap"
-                                                data-event-id="{{ $event['id'] }}">
-                                                Volunteer Now
-                                            </button>
+                                @else
 
-                                        @endif
+                                    <button
+                                        type="button"
+                                        class="volunteer-now-btn px-6 py-2.5 rounded-full
+                                               bg-[#d39a11] text-white font-semibold text-sm
+                                               hover:bg-[#c2870d] transition text-center
+                                               whitespace-nowrap"
+                                        data-event-id="{{ $event['id'] }}">
+
+                                        Volunteer Now
+
+                                    </button>
+
+                                @endif
 
                             </div>
 
@@ -272,6 +348,7 @@
                     </div>
 
                 @empty
+
                     <div class="bg-white border-2 border-dashed
                                 border-gray-300 rounded-2xl
                                 p-10 text-center">
@@ -292,7 +369,6 @@
 
                                 <line x1="16" y1="2" x2="16" y2="6"></line>
                                 <line x1="8" y1="2" x2="8" y2="6"></line>
-
                                 <line x1="3" y1="10" x2="21" y2="10"></line>
 
                             </svg>
@@ -313,6 +389,7 @@
 
             </div>
 
+            {{-- No Results --}}
             <div
                 id="noResults"
                 class="hidden bg-white border-2 border-dashed
@@ -342,24 +419,45 @@
                 </h3>
 
                 <p class="text-sm text-gray-500 mt-1">
-                    Try searching for a different event or organization.
+                    No events match your selected filter or search.
+                    Try selecting another filter.
                 </p>
 
             </div>
 
         </div>
+
     </div>
+
 </div>
 
+{{-- Confirmation Modal --}}
+@include('components.confirm-modal')
+@include('components.confirm-modal-script')
+
+{{-- Logout Modal --}}
 @include('components.logout-modal')
 
+{{-- Toast Notification --}}
+<div
+    id="toast"
+    class="hidden fixed top-6 right-6 z-[100]
+           max-w-sm px-6 py-4 rounded-xl shadow-xl
+           text-white text-sm font-semibold"
+>
+    <span id="toastMessage"></span>
+</div>
+
+{{-- Activities Modal --}}
 <div
     id="activitiesModal"
     class="hidden fixed inset-0 z-50
            items-center justify-center p-4"
 >
-    <div class="absolute inset-0 bg-black/60" onclick="closeActivitiesModal()">
 
+    <div
+        class="absolute inset-0 bg-black/60"
+        onclick="closeActivitiesModal()">
     </div>
 
     <div
@@ -369,6 +467,7 @@
                bg-white rounded-3xl
                shadow-2xl"
     >
+
         <button
             type="button"
             onclick="closeActivitiesModal()"
@@ -383,6 +482,7 @@
             &times;
         </button>
 
+        {{-- Modal Header --}}
         <div class="px-6 sm:px-8 pt-7 pb-5
                     border-b border-gray-100">
 
@@ -411,8 +511,7 @@
                     <h2
                         id="modalEventTitle"
                         class="text-lg sm:text-xl font-bold
-                               text-[#0e243a] leading-tight mt-1"
-                    >
+                               text-[#0e243a] leading-tight mt-1">
                     </h2>
 
                 </div>
@@ -421,6 +520,7 @@
 
         </div>
 
+        {{-- Modal Content --}}
         <div class="px-6 sm:px-8 py-6">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7">
@@ -445,8 +545,7 @@
 
                     <p
                         id="modalEventDate"
-                        class="text-sm font-semibold text-[#0e243a]"
-                    >
+                        class="text-sm font-semibold text-[#0e243a]">
                     </p>
 
                 </div>
@@ -471,14 +570,14 @@
 
                     <p
                         id="modalEventOrg"
-                        class="text-sm font-semibold text-[#0e243a]"
-                    >
+                        class="text-sm font-semibold text-[#0e243a]">
                     </p>
 
                 </div>
 
             </div>
 
+            {{-- Activities --}}
             <div>
 
                 <div class="flex items-center justify-between mb-3">
@@ -499,14 +598,14 @@
 
                 <ul
                     id="modalActivitiesList"
-                    class="space-y-3"
-                >
+                    class="space-y-3">
                 </ul>
 
             </div>
 
         </div>
 
+        {{-- Modal Footer --}}
         <div class="px-6 sm:px-8 py-5
                     border-t border-gray-100
                     flex justify-end">
@@ -531,96 +630,206 @@
 
 <script>
 
-document.querySelectorAll('.volunteer-now-btn').forEach(button => {
-    button.addEventListener('click', async function () {
-        const eventId = this.dataset.eventId;
-        const originalText = this.textContent.trim();
+    // ==========================================
+    // TOAST NOTIFICATION
+    // ==========================================
 
-        if (!eventId || this.disabled) {
-            return;
-        }
+    function showToast(message, type = 'success') {
 
-        this.disabled = true;
-        this.textContent = 'Submitting...';
-        this.classList.add('opacity-60', 'cursor-wait');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
 
-        try {
-            const response = await fetch(
-                @json(route('volunteer.quick-apply')),
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': @json(csrf_token())
-                    },
-                    body: JSON.stringify({
-                        event_id: eventId
-                    })
-                }
-            );
+        toastMessage.textContent = message;
 
-            const result = await response.json();
+        toast.classList.remove(
+            'hidden',
+            'bg-green-600',
+            'bg-red-600',
+            'bg-yellow-500'
+        );
 
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || 'Unable to submit your application.'
-                );
+        toast.classList.add(
+            type === 'success' ? 'bg-green-600' :
+            type === 'error' ? 'bg-red-600' :
+            'bg-yellow-500'
+        );
+
+        toast.classList.add('flex');
+
+        clearTimeout(window.toastTimeout);
+
+        window.toastTimeout = setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+        }, 3500);
+    }
+
+
+    // ==========================================
+    // VOLUNTEER APPLICATION
+    // ==========================================
+
+    document.querySelectorAll('.volunteer-now-btn').forEach(button => {
+
+        button.addEventListener('click', function () {
+
+            const eventId = this.dataset.eventId;
+
+            const eventCard = this.closest('.event-card');
+
+            const eventName = eventCard.querySelector('h3').textContent.trim();
+
+            if (!eventId || this.disabled) {
+                return;
             }
 
-            this.textContent = 'Already Applied';
-            this.classList.remove(
-                'bg-[#d39a11]',
-                'hover:bg-[#c2870d]',
-                'text-white',
-                'opacity-60',
-                'cursor-wait'
-            );
+            const volunteerButton = this;
 
-            this.classList.add(
-                'bg-gray-300',
-                'text-gray-500',
-                'cursor-not-allowed'
-            );
+            showConfirmModal({
 
-            this.disabled = true;
+                title: 'Confirm Volunteer Application',
 
-            alert(result.message);
+                message: `Are you sure you want to volunteer for "${eventName}"? By confirming, you agree to participate in this event.`,
 
-        } catch (error) {
-            console.error('Quick application failed:', error);
+                confirmText: 'Yes, Volunteer',
 
-            alert(error.message || 'Something went wrong. Please try again.');
+                cancelText: 'Cancel',
 
-            this.disabled = false;
-            this.textContent = originalText;
-            this.classList.remove('opacity-60', 'cursor-wait');
-        }
+                showCancel: true,
+
+                onConfirm: async () => {
+
+                    const originalText = volunteerButton.textContent.trim();
+
+                    volunteerButton.disabled = true;
+
+                    volunteerButton.textContent = 'Submitting...';
+
+                    volunteerButton.classList.add(
+                        'opacity-60',
+                        'cursor-wait'
+                    );
+
+                    try {
+
+                        const response = await fetch(
+                            @json(route('volunteer.quick-apply')),
+                            {
+                                method: 'POST',
+
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': @json(csrf_token())
+                                },
+
+                                body: JSON.stringify({
+                                    event_id: eventId
+                                })
+                            }
+                        );
+
+                        const result = await response.json();
+
+                        if (!response.ok || !result.success) {
+
+                            throw new Error(
+                                result.message || 'Unable to submit your application.'
+                            );
+
+                        }
+
+                        // Update application state
+                        eventCard.dataset.alreadyApplied = '1';
+
+                        volunteerButton.textContent = 'Already Applied';
+
+                        volunteerButton.classList.remove(
+                            'bg-[#d39a11]',
+                            'hover:bg-[#c2870d]',
+                            'text-white',
+                            'opacity-60',
+                            'cursor-wait'
+                        );
+
+                        volunteerButton.classList.add(
+                            'bg-gray-300',
+                            'text-gray-500',
+                            'cursor-not-allowed'
+                        );
+
+                        volunteerButton.disabled = true;
+
+                        showToast(
+                            result.message || 'Your volunteer application was submitted successfully!',
+                            'success'
+                        );
+
+                        // Refresh current filter results.
+                        filterEvents();
+
+                    } catch (error) {
+
+                        console.error('Volunteer application failed:', error);
+
+                        volunteerButton.disabled = false;
+
+                        volunteerButton.textContent = originalText;
+
+                        volunteerButton.classList.remove(
+                            'opacity-60',
+                            'cursor-wait'
+                        );
+
+                        showToast(
+                            error.message || 'Something went wrong. Please try again.',
+                            'error'
+                        );
+
+                    }
+
+                }
+
+            });
+
+        });
+
     });
-});
+
+
+    // ==========================================
+    // ACTIVITIES MODAL
+    // ==========================================
 
     function closeActivitiesModal() {
 
         const modal = document.getElementById('activitiesModal');
+
         const content = document.getElementById('activitiesModalContent');
 
         content.classList.remove('modal-enter');
+
         content.classList.add('modal-exit');
 
         setTimeout(() => {
 
             modal.classList.add('hidden');
+
             modal.classList.remove('flex');
 
             content.classList.remove('modal-exit');
 
         }, 180);
+
     }
+
 
     function openActivitiesModal({ title, date, org, activities }) {
 
         document.getElementById('modalEventTitle').textContent = title;
+
         document.getElementById('modalEventDate').textContent = date;
+
         document.getElementById('modalEventOrg').textContent = org;
 
         const list = document.getElementById('modalActivitiesList');
@@ -629,7 +838,7 @@ document.querySelectorAll('.volunteer-now-btn').forEach(button => {
 
         if (!activities || activities.length === 0) {
 
-            const empty = document.createElement('div');
+            const empty = document.createElement('li');
 
             empty.className =
                 "rounded-2xl bg-gray-50 border border-gray-200 p-5 text-center";
@@ -650,7 +859,7 @@ document.querySelectorAll('.volunteer-now-btn').forEach(button => {
 
                 li.className =
                     "rounded-2xl border border-gray-200 bg-white p-4 " +
-                    "shadow-sm";
+                    "shadow-sm flex items-start gap-3";
 
                 const number = document.createElement('div');
 
@@ -681,11 +890,11 @@ document.querySelectorAll('.volunteer-now-btn').forEach(button => {
                     activity.remarks || "No additional details provided.";
 
                 content.appendChild(name);
+
                 content.appendChild(remarks);
 
-                li.className += " flex items-start gap-3";
-
                 li.appendChild(number);
+
                 li.appendChild(content);
 
                 list.appendChild(li);
@@ -695,33 +904,43 @@ document.querySelectorAll('.volunteer-now-btn').forEach(button => {
         }
 
         const modal = document.getElementById('activitiesModal');
+
         const modalContent =
             document.getElementById('activitiesModalContent');
 
         modal.classList.remove('hidden');
+
         modal.classList.add('flex');
 
         modalContent.classList.remove('modal-exit');
+
         modalContent.classList.add('modal-enter');
 
     }
+
 
     document.querySelectorAll('.view-activities-btn').forEach(btn => {
 
         btn.addEventListener('click', function () {
 
             const title = this.dataset.title;
+
             const date = this.dataset.date;
+
             const org = this.dataset.org;
 
             let activities = [];
 
             try {
+
                 activities = JSON.parse(
                     this.dataset.activities || '[]'
                 );
+
             } catch (error) {
+
                 activities = [];
+
             }
 
             openActivitiesModal({
@@ -735,55 +954,175 @@ document.querySelectorAll('.volunteer-now-btn').forEach(button => {
 
     });
 
+
+    // ==========================================
+    // EVENT FILTERS AND SEARCH
+    // ==========================================
+
     const searchInput = document.getElementById('searchInput');
+
     const eventCards = document.querySelectorAll('.event-card');
+
     const noResults = document.getElementById('noResults');
 
-    if (searchInput) {
+    const filterButtons = document.querySelectorAll('.event-filter');
 
-        searchInput.addEventListener('input', function () {
+    let activeFilter = 'upcoming';
 
-            const search =
-                this.value.toLowerCase().trim();
 
-            let visibleCount = 0;
+    function getPhilippinesDate() {
 
-            eventCards.forEach(card => {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Manila',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).formatToParts(new Date());
 
-                const text =
-                    card.innerText.toLowerCase();
+        const values = {};
 
-                if (text.includes(search)) {
+        parts.forEach(part => {
+            values[part.type] = part.value;
+        });
 
-                    card.classList.remove('hidden');
+        return `${values.year}-${values.month}-${values.day}`;
 
-                    visibleCount++;
+    }
 
-                } else {
 
-                    card.classList.add('hidden');
+    function filterEvents() {
 
-                }
+        const search = searchInput.value.toLowerCase().trim();
 
-            });
+        const today = getPhilippinesDate();
 
-            if (noResults) {
+        let visibleCount = 0;
 
-                if (visibleCount === 0 && search !== "") {
+        eventCards.forEach(card => {
 
-                    noResults.classList.remove('hidden');
+            const eventDate = card.dataset.eventDate;
 
-                } else {
+            const alreadyApplied =
+                card.dataset.alreadyApplied === '1';
 
-                    noResults.classList.add('hidden');
+            const eventText = card.innerText.toLowerCase();
 
-                }
+            const matchesSearch = eventText.includes(search);
 
+            let matchesFilter = false;
+
+            switch (activeFilter) {
+
+                case 'upcoming':
+
+                    matchesFilter = eventDate > today;
+
+                    break;
+
+                case 'ongoing':
+
+                    matchesFilter = eventDate === today;
+
+                    break;
+
+                case 'past':
+
+                    matchesFilter = eventDate < today;
+
+                    break;
+
+                case 'applied':
+
+                    matchesFilter = alreadyApplied;
+
+                    break;
+
+            }
+
+            const shouldShow = matchesFilter && matchesSearch;
+
+            card.classList.toggle('hidden', !shouldShow);
+
+            if (shouldShow) {
+                visibleCount++;
             }
 
         });
 
+
+        // Empty state
+        if (noResults) {
+
+            noResults.classList.toggle(
+                'hidden',
+                visibleCount > 0 || eventCards.length === 0
+            );
+
+        }
+
     }
+
+
+    // Filter button events
+    filterButtons.forEach(button => {
+
+        button.addEventListener('click', function () {
+
+            activeFilter = this.dataset.filter;
+
+            filterButtons.forEach(filterButton => {
+
+                const isActive = filterButton === this;
+
+                filterButton.setAttribute(
+                    'aria-pressed',
+                    isActive ? 'true' : 'false'
+                );
+
+                filterButton.classList.toggle(
+                    'bg-[#0e243a]',
+                    isActive
+                );
+
+                filterButton.classList.toggle(
+                    'text-white',
+                    isActive
+                );
+
+                filterButton.classList.toggle(
+                    'bg-white',
+                    !isActive
+                );
+
+                filterButton.classList.toggle(
+                    'text-[#0e243a]',
+                    !isActive
+                );
+
+            });
+
+            filterEvents();
+
+        });
+
+    });
+
+
+    // Live search
+    if (searchInput) {
+
+        searchInput.addEventListener('input', filterEvents);
+
+    }
+
+
+    // Default Upcoming filter
+    filterEvents();
+
+
+    // ==========================================
+    // ESCAPE KEY
+    // ==========================================
 
     document.addEventListener('keydown', function (event) {
 
@@ -793,12 +1132,19 @@ document.querySelectorAll('.volunteer-now-btn').forEach(button => {
                 document.getElementById('activitiesModal');
 
             if (modal && !modal.classList.contains('hidden')) {
+
                 closeActivitiesModal();
+
             }
 
         }
 
     });
+
+
+    // ==========================================
+    // LOGOUT MODAL
+    // ==========================================
 
     function openLogoutModal() {
 
@@ -809,6 +1155,7 @@ document.querySelectorAll('.volunteer-now-btn').forEach(button => {
             .classList.add('flex');
 
     }
+
 
     function closeLogoutModal() {
 

@@ -22,13 +22,26 @@ use App\Http\Controllers\notification_controller;
 use App\Http\Controllers\reports_controller;
 use App\Http\Controllers\updatepost_controller;
 use App\Http\Controllers\impact_controller;
+use App\Http\Controllers\member_profile_controller;
 
 
+
+Route::get('/profile', [member_profile_controller::class, 'show'])
+    ->name('profile.show');
+
+Route::put('/profile/update', [member_profile_controller::class, 'update'])
+    ->name('profile.update');
 
 Route::post('/update-posts', [
     updatepost_controller::class,
     'store'
 ]);
+
+Route::put(
+    '/profile/change-password',
+    [member_profile_controller::class, 'changePassword']
+)->middleware('throttle:5,1')
+ ->name('profile.change-password');
 
 Route::patch('/update-posts/{id}', [
     updatepost_controller::class,

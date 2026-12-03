@@ -271,152 +271,104 @@ public function store(Request $request)
     }
 
 
-    public function volunteerPage()
-    {
-        $ngoId = $this->getNgoIdOrNull();
+public function volunteerPage()
+{
+    $ngoId = $this->getNgoIdOrNull();
 
-    $url = env('SUPABASE_URL') . "/rest/v1/volunteer_events?status=eq.1";
+    $query = [
+        'select' => 'id,name,description,status,date,ngo_id',
+        'status' => 'eq.1',
+        'date' => 'gte.' . now()->toDateString(),
+        'order' => 'date.asc',
+    ];
 
-        if ($ngoId) {
-            $url .= "&ngo_id=eq.$ngoId";
-        }
+    if ($ngoId) {
+        $query['ngo_id'] = 'eq.' . $ngoId;
+    }
 
-        $response = $this->supabase()->get($url);
+    $response = $this->supabase()->get(
+        env('SUPABASE_URL') . '/rest/v1/volunteer_events',
+        $query
+    );
 
-        if ($response->failed()) {
-           
-        }
+    if ($response->failed()) {
+        \Illuminate\Support\Facades\Log::error(
+            'Failed to fetch upcoming volunteer events.',
+            ['response' => $response->body()]
+        );
 
+        $events = collect();
+    } else {
         $events = collect($response->json());
-
-        return view('volunteer_page', compact('events'));
     }
 
+    return view('volunteer_page', compact('events'));
+}
 
-    public function assignments(Request $request)
-    {
-        $ngoId = $this->getNgoIdOrNull();
 
-       
-        $eventsResponse = $this->supabase()->get(
-            env('SUPABASE_URL') . '/rest/v1/volunteer_events',
-            [
-                'select' => 'id,name,description,status,date',
-                'ngo_id' => $ngoId ? "eq.$ngoId" : null,
-                'status' => 'eq.1'
-            ]
-        );
+public function getActivities($eventId)
+{
+    // First, verify that the event is still upcoming.
+    $eventResponse = $this->supabase()->get(
+        env('SUPABASE_URL') . '/rest/v1/volunteer_events',
+        [
+            'select' => 'id,date,status',
+            'id' => 'eq.' . $eventId,
+            'date' => 'gte.' . now()->toDateString(),
+            'status' => 'eq.1',
+            'limit' => 1,
+        ]
+    );
 
-        if ($eventsResponse->failed()) {
-           
-        }
-
-        $events = collect($eventsResponse->json());
-
-        
-        $assignmentsResponse = $this->supabase()->get(
-            env('SUPABASE_URL') . "/rest/v1/volunteer_assignments",
-            [
-                'select' => 'account_id,activity_id'
-            ]
-        );
-
-        if ($assignmentsResponse->failed()) {
-           
-        }
-
-        $assignments = collect($assignmentsResponse->json());
-
-        
-        $activitiesResponse = $this->supabase()->get(
-            env('SUPABASE_URL') . "/rest/v1/volunteer_activities",
-            [
-                'select' => 'id,volunteer_event_id'
-            ]
-        );
-
-        if ($activitiesResponse->failed()) {
-            
-        }
-
-        $activities = collect($activitiesResponse->json());
-
-        
-        $events = $events->map(function ($event) use ($assignments, $activities) {
-
-            
-            if (!is_array($event)) {
-                return $event;
-            }
-
-            $eventId = $event['id'] ?? null;
-
-            if (!$eventId) {
-                $event['volunteer_count'] = 0;
-                return $event;
-            }
-
-            
-            $eventActivityIds = $activities
-                ->filter(function ($activity) use ($eventId) {
-                    return is_array($activity)
-                        && isset($activity['id'])
-                        && isset($activity['volunteer_event_id'])
-                        && $activity['volunteer_event_id'] == $eventId;
-                })
-                ->pluck('id');
-
-          
-            $uniqueCount = $assignments
-                ->filter(function ($assignment) use ($eventActivityIds) {
-                    return is_array($assignment)
-                        && isset($assignment['account_id'])
-                        && isset($assignment['activity_id'])
-                        && $eventActivityIds->contains($assignment['activity_id']);
-                })
-                ->pluck('account_id')
-                ->unique()
-                ->count();
-
-            $event['volunteer_count'] = $uniqueCount;
-
-            return $event;
-        });
-
-        return view('assignments', compact('events'));
+    if ($eventResponse->failed()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unable to verify event.',
+        ], 500);
     }
 
+    $event = $eventResponse->json()[0] ?? null;
 
-    public function getActivities($eventId)
-    {
-       
-        $activities = collect(
-            $this->supabase()->get(
-                env('SUPABASE_URL') . "/rest/v1/volunteer_activities",
-                [
-                    'select' => 'id,name,remarks',
-                    'volunteer_event_id' => 'eq.' . $eventId
-                ]
-            )->json()
-        );
+    if (!$event) {
+        return response()->json([]);
+    }
 
-        $assignments = collect(
-            $this->supabase()->get(
-                env('SUPABASE_URL') . "/rest/v1/volunteer_assignments",
-                [
-                    'select' => 'id,activity_id,account_id,accounts(first_name,last_name,email)'
-                ]
-            )->json()
-        );
+    // Fetch activities only for upcoming events.
+    $activitiesResponse = $this->supabase()->get(
+        env('SUPABASE_URL') . '/rest/v1/volunteer_activities',
+        [
+            'select' => 'id,name,remarks',
+            'volunteer_event_id' => 'eq.' . $eventId,
+            'order' => 'id.asc',
+        ]
+    );
 
+    if ($activitiesResponse->failed()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unable to fetch activities.',
+        ], 500);
+    }
 
-        $activities = $activities->map(function ($act) use ($assignments) {
+    $activities = collect($activitiesResponse->json());
 
-            $act['volunteer_assignments'] = $assignments
-                ->filter(fn ($a) => $a['activity_id'] == $act['id'])
-                ->values();
+    $assignments = collect(
+        $this->supabase()->get(
+            env('SUPABASE_URL') . '/rest/v1/volunteer_assignments',
+            [
+                'select' => 'id,activity_id,account_id,accounts(first_name,last_name,email)',
+            ]
+        )->json()
+    );
 
-        return $act;
+    $activities = $activities->map(function ($activity) use ($assignments) {
+        $activity['volunteer_assignments'] = $assignments
+            ->filter(fn ($assignment) =>
+                $assignment['activity_id'] == $activity['id']
+            )
+            ->values();
+
+        return $activity;
     });
 
     return response()->json($activities);
