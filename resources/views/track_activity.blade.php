@@ -39,6 +39,27 @@
     
 
 <body class="bg-gray-200">
+    <!-- SUCCESS TOAST -->
+@if(session('success'))
+    <div id="toastSuccess"
+         class="fixed top-5 right-5 z-[100] bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg">
+        <div class="flex items-center gap-2">
+            <span class="font-bold">✓</span>
+            <span>{{ session('success') }}</span>
+        </div>
+    </div>
+@endif
+
+<!-- ERROR TOAST -->
+@if(session('error'))
+    <div id="toastError"
+         class="fixed top-5 right-5 z-[100] bg-red-500 text-white px-6 py-3 rounded-xl shadow-lg">
+        <div class="flex items-center gap-2">
+            <span class="font-bold">!</span>
+            <span>{{ session('error') }}</span>
+        </div>
+    </div>
+@endif
 <div class="flex">
 
     
@@ -199,12 +220,34 @@
 
     </div>
 </div>
-
+@include('components.confirm-modal-script')
+@include('components.confirm-modal')
 @include('components.log-activity-modal')
 @include('components.logout-modal')
 
-    <script src="{{ asset('js/track-activity.js') }}"></script>
+
+<script src="{{ asset('js/track-activity.js') }}"></script>
 
 
 </body>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const successToast = document.getElementById('toastSuccess');
+    const errorToast = document.getElementById('toastError');
+
+    [successToast, errorToast].forEach(toast => {
+        if (toast) {
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.5s ease';
+                toast.style.opacity = '0';
+
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+    });
+
+});
+</script>
 </html>

@@ -251,7 +251,8 @@
 </div>
 @include('components.activity-modal')
 @include('components.logout-modal')
-    @include('components.confirm-modal')
+@include('components.confirm-modal')
+@include('components.confirm-modal-script')
      
 <script>
     const eventDates = @json($events->pluck('date')->filter()->values());

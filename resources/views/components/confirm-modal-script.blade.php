@@ -118,17 +118,27 @@
             try {
                 const result = await callback();
 
-               if (result === true || result?.success === true) {
+                    if (result === true || result?.success === true) {
 
-                    confirmBusy = false;
-                    closeConfirmModal();
+                        confirmBusy = false;
+                        closeConfirmModal();
 
-                } else {
+                    } else {
 
-                    confirmBusy = false;
-                    resetConfirmButton('Try Again');
+                        confirmBusy = false;
 
-                }
+                        if (result?.title) {
+                            document.getElementById('confirmTitle').textContent =
+                                result.title;
+                        }
+
+                        if (result?.message) {
+                            document.getElementById('confirmMessage').textContent =
+                                result.message;
+                        }
+
+                        resetConfirmButton('Try Again');
+                    }
 
             } catch (error) {
 

@@ -1,11 +1,80 @@
 
-// =========================================================
-// CSRF TOKEN
-// =========================================================
+ // =========================================================
+ // CSRF TOKEN
+ // =========================================================
 
 const csrfToken = document
     .querySelector('meta[name="csrf-token"]')
     ?.getAttribute('content');
+
+
+// =========================================================
+// TOAST NOTIFICATION
+// =========================================================
+
+function showToast(message, type = 'success') {
+    const existingToast = document.getElementById('toastNotification');
+
+    if (existingToast) {
+        existingToast.remove();
+    }
+
+    const toast = document.createElement('div');
+
+    toast.id = 'toastNotification';
+
+    const isSuccess = type === 'success';
+
+    toast.className = `
+        fixed top-5 right-5 z-[9999]
+        flex items-center gap-3
+        px-5 py-4 rounded-xl shadow-lg
+        text-white min-w-[300px] max-w-[90%]
+        transition-all duration-300
+        ${isSuccess ? 'bg-green-600' : 'bg-red-600'}
+    `;
+
+    const icon = isSuccess ? '' : '';
+
+    // Use textContent to safely display the message
+    const iconElement = document.createElement('span');
+    iconElement.className = 'text-xl font-bold';
+    iconElement.textContent = icon;
+
+    const messageElement = document.createElement('span');
+    messageElement.className = 'text-sm font-medium flex-1';
+    messageElement.textContent = message;
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'text-white/80 hover:text-white text-xl';
+    closeButton.setAttribute('aria-label', 'Close notification');
+    closeButton.textContent = '×';
+
+    toast.appendChild(iconElement);
+    toast.appendChild(messageElement);
+    toast.appendChild(closeButton);
+
+    document.body.appendChild(toast);
+
+    let removeTimeout;
+    let animationTimeout;
+
+    function removeToast() {
+        clearTimeout(removeTimeout);
+        clearTimeout(animationTimeout);
+
+        toast.classList.add('translate-x-full', 'opacity-0');
+
+        animationTimeout = setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }
+
+    closeButton.addEventListener('click', removeToast);
+
+    removeTimeout = setTimeout(removeToast, 3000);
+}
 
 
 // =========================================================
@@ -83,7 +152,18 @@ function renumberRows() {
 // =========================================================
 
 document.addEventListener('DOMContentLoaded', function () {
+
     applyFilters();
+
+    // Retrieve success message after page reload
+    const successMessage = sessionStorage.getItem('successToast');
+
+    if (successMessage) {
+        sessionStorage.removeItem('successToast');
+
+        showToast(successMessage, 'success');
+    }
+
 });
 
 
@@ -98,6 +178,7 @@ function openAppModal(row) {
         app = JSON.parse(row.dataset.app);
     } catch (error) {
         console.error('Invalid application data:', error);
+        showToast('Unable to open application details.', 'error');
         return;
     }
 
@@ -310,26 +391,45 @@ async function sendRequest(url) {
 // =========================================================
 
 async function processApplicationAction(url, successMessage) {
-    const data = await sendRequest(url);
 
-    if (!data.success) {
-        throw new Error(
-            data.message || 'Failed to process application.'
+    try {
+        const data = await sendRequest(url);
+
+        if (!data.success) {
+            throw new Error(
+                data.message || 'Failed to process application.'
+            );
+        }
+
+        // Close application details modal
+        closeModal();
+
+        // Close confirmation modal if it is still open
+        if (typeof closeConfirmModal === 'function') {
+            closeConfirmModal();
+        }
+
+        // Save success message before reloading
+        sessionStorage.setItem('successToast', successMessage);
+
+        // Reload page
+        window.location.reload();
+
+        return true;
+
+    } catch (error) {
+
+        console.error('Application action error:', error);
+
+        // Display error notification
+        showToast(
+            error.message || 'Something went wrong. Please try again.',
+            'error'
         );
+
+        // Keep confirmation modal open so user can retry
+        return false;
     }
-
-    // Close application details modal
-    closeModal();
-
-    // Close confirmation modal if it is still open
-    if (typeof closeConfirmModal === 'function') {
-        closeConfirmModal();
-    }
-
-    // Reload after successful action
-    window.location.reload();
-
-    return true;
 }
 
 
@@ -338,6 +438,7 @@ async function processApplicationAction(url, successMessage) {
 // =========================================================
 
 function updateStatus(id, action) {
+
     const isApprove = action === 'approve';
 
     showConfirmModal({
@@ -356,18 +457,18 @@ function updateStatus(id, action) {
         cancelText: 'Cancel',
 
         onConfirm: async () => {
+
             const url = isApprove
                 ? `/applications/approve/${id}`
                 : `/applications/reject/${id}`;
 
-            await processApplicationAction(
+            return await processApplicationAction(
                 url,
                 isApprove
                     ? 'Application approved successfully.'
                     : 'Application rejected successfully.'
             );
 
-            return true;
         }
     });
 }
@@ -378,6 +479,7 @@ function updateStatus(id, action) {
 // =========================================================
 
 function archiveApplication(id) {
+
     showConfirmModal({
         title: 'Deactivate Application',
 
@@ -388,12 +490,12 @@ function archiveApplication(id) {
         cancelText: 'Cancel',
 
         onConfirm: async () => {
-            await processApplicationAction(
+
+            return await processApplicationAction(
                 `/applications/archive/${id}`,
                 'Application deactivated successfully.'
             );
 
-            return true;
         }
     });
 }
@@ -404,6 +506,7 @@ function archiveApplication(id) {
 // =========================================================
 
 function restoreApplication(id) {
+
     showConfirmModal({
         title: 'Restore Application',
 
@@ -414,12 +517,12 @@ function restoreApplication(id) {
         cancelText: 'Cancel',
 
         onConfirm: async () => {
-            await processApplicationAction(
+
+            return await processApplicationAction(
                 `/applications/restore/${id}`,
                 'Application restored successfully.'
             );
 
-            return true;
         }
     });
 }
@@ -430,6 +533,7 @@ function restoreApplication(id) {
 // =========================================================
 
 function openLogoutModal() {
+
     const modal = document.getElementById('logoutModal');
 
     if (!modal) {
@@ -442,6 +546,7 @@ function openLogoutModal() {
 
 
 function closeLogoutModal() {
+
     const modal = document.getElementById('logoutModal');
 
     if (!modal) {
