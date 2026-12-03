@@ -25588,3 +25588,142 @@ Did you mean one of these?
 #34 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('D://Acads//MEt.A-...')
 #35 {main}
 "} 
+[2026-12-03 06:22:19] local.ERROR: syntax error, unexpected token "<<", expecting "function" or "const" {"exception":"[object] (ParseError(code: 0): syntax error, unexpected token \"<<\", expecting \"function\" or \"const\" at D:/Acads/MEt.A-Project-SUHAY/app/Http/Controllers/reports_controller.php:98)
+[stacktrace]
+#0 D:/Acads/MEt.A-Project-SUHAY/vendor/composer/ClassLoader.php(427): Composer/Autoload/{closure}('D://Acads//MEt.A-...')
+#1 [internal function]: Composer/Autoload/ClassLoader->loadClass('App//Http//Contro...')
+#2 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Route.php(1125): is_a('App//Http//Contro...', 'Illuminate//Rout...', true)
+#3 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Route.php(1062): Illuminate/Routing/Route->controllerMiddleware()
+#4 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate/Routing/Route->gatherMiddleware()
+#5 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(816): Illuminate/Routing/Router->gatherRouteMiddleware(Object(Illuminate/Routing/Route))
+#6 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#7 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#8 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#9 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#10 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#11 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#12 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#13 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#14 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#15 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#16 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#17 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#18 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#19 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#20 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#21 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#22 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#23 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#24 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#25 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#26 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePathEncoding->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#31 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#32 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1220): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#33 D:/Acads/MEt.A-Project-SUHAY/public/index.php(17): Illuminate/Foundation/Application->handleRequest(Object(Illuminate/Http/Request))
+#34 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('D://Acads//MEt.A-...')
+#35 {main}
+"} 
+[2026-12-03 06:22:25] local.ERROR: syntax error, unexpected token "<<", expecting "function" or "const" {"exception":"[object] (ParseError(code: 0): syntax error, unexpected token \"<<\", expecting \"function\" or \"const\" at D:/Acads/MEt.A-Project-SUHAY/app/Http/Controllers/reports_controller.php:98)
+[stacktrace]
+#0 D:/Acads/MEt.A-Project-SUHAY/vendor/composer/ClassLoader.php(427): Composer/Autoload/{closure}('D://Acads//MEt.A-...')
+#1 [internal function]: Composer/Autoload/ClassLoader->loadClass('App//Http//Contro...')
+#2 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Route.php(1125): is_a('App//Http//Contro...', 'Illuminate//Rout...', true)
+#3 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Route.php(1062): Illuminate/Routing/Route->controllerMiddleware()
+#4 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate/Routing/Route->gatherMiddleware()
+#5 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(816): Illuminate/Routing/Router->gatherRouteMiddleware(Object(Illuminate/Routing/Route))
+#6 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate/Routing/Router->runRouteWithinStack(Object(Illuminate/Routing/Route), Object(Illuminate/Http/Request))
+#7 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate/Routing/Router->runRoute(Object(Illuminate/Http/Request), Object(Illuminate/Routing/Route))
+#8 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate/Routing/Router->dispatchToRoute(Object(Illuminate/Http/Request))
+#9 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate/Routing/Router->dispatch(Object(Illuminate/Http/Request))
+#10 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate/Foundation/Http/Kernel->Illuminate/Foundation/Http/{closure}(Object(Illuminate/Http/Request))
+#11 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#12 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#13 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull->handle(Object(Illuminate/Http/Request), Object(Closure))
+#14 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#15 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate/Foundation/Http/Middleware/TransformsRequest->handle(Object(Illuminate/Http/Request), Object(Closure))
+#16 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/TrimStrings->handle(Object(Illuminate/Http/Request), Object(Closure))
+#17 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#18 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePostSize->handle(Object(Illuminate/Http/Request), Object(Closure))
+#19 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#20 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance->handle(Object(Illuminate/Http/Request), Object(Closure))
+#21 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#22 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/HandleCors->handle(Object(Illuminate/Http/Request), Object(Closure))
+#23 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#24 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/TrustProxies->handle(Object(Illuminate/Http/Request), Object(Closure))
+#25 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#26 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks->handle(Object(Illuminate/Http/Request), Object(Closure))
+#27 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#28 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePathEncoding->handle(Object(Illuminate/Http/Request), Object(Closure))
+#29 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#30 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#31 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#32 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1220): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#33 D:/Acads/MEt.A-Project-SUHAY/public/index.php(17): Illuminate/Foundation/Application->handleRequest(Object(Illuminate/Http/Request))
+#34 D:/Acads/MEt.A-Project-SUHAY/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('D://Acads//MEt.A-...')
+#35 {main}
+"} 
+[2026-12-03 06:29:14] local.INFO: Application notification created successfully. {"application_id":"25","account_id":80,"notification_id":177,"decision":1} 
+[2026-12-03 06:29:28] local.INFO: Application notification created successfully. {"application_id":"63","account_id":85,"notification_id":178,"decision":1} 
+[2026-12-03 06:29:38] local.INFO: Application notification created successfully. {"application_id":"94","account_id":88,"notification_id":179,"decision":2} 
+[2026-12-03 06:29:48] local.INFO: Application notification created successfully. {"application_id":"106","account_id":89,"notification_id":180,"decision":2} 
+[2026-12-03 06:30:26] local.INFO: Application notification created successfully. {"application_id":"54","account_id":83,"notification_id":181,"decision":1} 
+[2026-12-03 06:30:48] local.INFO: Application notification created successfully. {"application_id":"80","account_id":86,"notification_id":182,"decision":1} 
+[2026-12-03 06:31:02] local.INFO: Application notification created successfully. {"application_id":"56","account_id":83,"notification_id":183,"decision":1} 
+[2026-12-03 06:31:10] local.INFO: Application notification created successfully. {"application_id":"46","account_id":82,"notification_id":184,"decision":1} 
+[2026-12-03 06:31:19] local.INFO: Application notification created successfully. {"application_id":"107","account_id":89,"notification_id":185,"decision":1} 
+[2026-12-03 06:31:28] local.INFO: Application notification created successfully. {"application_id":"27","account_id":80,"notification_id":186,"decision":1} 
+[2026-12-03 06:31:35] local.INFO: Application notification created successfully. {"application_id":"44","account_id":81,"notification_id":187,"decision":1} 
+[2026-12-03 06:31:44] local.INFO: Application notification created successfully. {"application_id":"68","account_id":85,"notification_id":188,"decision":1} 
+[2026-12-03 06:31:55] local.INFO: Application notification created successfully. {"application_id":"95","account_id":88,"notification_id":189,"decision":1} 
+[2026-12-03 06:32:12] local.INFO: Application notification created successfully. {"application_id":"37","account_id":80,"notification_id":190,"decision":2} 
+[2026-12-03 06:34:30] local.INFO: Application notification created successfully. {"application_id":"24","account_id":80,"notification_id":191,"decision":2} 
+[2026-12-03 06:34:49] local.INFO: Application notification created successfully. {"application_id":"64","account_id":85,"notification_id":192,"decision":1} 
+[2026-12-03 06:35:48] local.INFO: Application notification created successfully. {"application_id":"31","account_id":80,"notification_id":193,"decision":2} 
+[2026-12-03 06:36:01] local.INFO: Application notification created successfully. {"application_id":"81","account_id":86,"notification_id":194,"decision":2} 
+[2026-12-03 06:36:16] local.INFO: Application notification created successfully. {"application_id":"50","account_id":82,"notification_id":195,"decision":1} 
+[2026-12-03 06:36:27] local.INFO: Application notification created successfully. {"application_id":"105","account_id":89,"notification_id":196,"decision":1} 
+[2026-12-03 06:36:42] local.INFO: Application notification created successfully. {"application_id":"60","account_id":85,"notification_id":197,"decision":1} 
+[2026-12-03 06:36:59] local.INFO: Application notification created successfully. {"application_id":"30","account_id":80,"notification_id":198,"decision":1} 
+[2026-12-03 06:37:13] local.INFO: Application notification created successfully. {"application_id":"52","account_id":83,"notification_id":199,"decision":1} 
+[2026-12-03 06:37:31] local.INFO: Application notification created successfully. {"application_id":"87","account_id":87,"notification_id":200,"decision":1} 
+[2026-12-03 06:37:46] local.INFO: Application notification created successfully. {"application_id":"49","account_id":82,"notification_id":201,"decision":1} 
+[2026-12-03 06:38:09] local.INFO: Application notification created successfully. {"application_id":"104","account_id":89,"notification_id":202,"decision":1} 
+[2026-12-03 06:39:44] local.INFO: Application notification created successfully. {"application_id":"22","account_id":80,"notification_id":203,"decision":1} 
+[2026-12-03 06:39:57] local.INFO: Application notification created successfully. {"application_id":"76","account_id":85,"notification_id":204,"decision":1} 
+[2026-12-03 06:40:12] local.INFO: Application notification created successfully. {"application_id":"23","account_id":80,"notification_id":205,"decision":2} 
+[2026-12-03 06:40:25] local.INFO: Application notification created successfully. {"application_id":"75","account_id":85,"notification_id":206,"decision":1} 
+[2026-12-03 06:40:42] local.INFO: Application notification created successfully. {"application_id":"97","account_id":88,"notification_id":207,"decision":1} 
+[2026-12-03 06:40:58] local.INFO: Application notification created successfully. {"application_id":"96","account_id":88,"notification_id":208,"decision":1} 
+[2026-12-03 06:41:14] local.INFO: Application notification created successfully. {"application_id":"84","account_id":86,"notification_id":209,"decision":2} 
+[2026-12-03 06:41:28] local.INFO: Application notification created successfully. {"application_id":"101","account_id":89,"notification_id":210,"decision":1} 
+[2026-12-03 06:41:56] local.INFO: Application notification created successfully. {"application_id":"102","account_id":89,"notification_id":211,"decision":1} 
+[2026-12-03 06:42:15] local.INFO: Application notification created successfully. {"application_id":"74","account_id":85,"notification_id":212,"decision":1} 
+[2026-12-03 06:42:27] local.INFO: Application notification created successfully. {"application_id":"28","account_id":80,"notification_id":213,"decision":1} 
+[2026-12-03 06:43:01] local.INFO: Application notification created successfully. {"application_id":"40","account_id":81,"notification_id":214,"decision":2} 
+[2026-12-03 06:43:26] local.INFO: Application notification created successfully. {"application_id":"91","account_id":87,"notification_id":215,"decision":1} 
+[2026-12-03 06:43:29] local.INFO: Application notification created successfully. {"application_id":"91","account_id":87,"notification_id":216,"decision":1} 
+[2026-12-03 06:43:38] local.INFO: Application notification created successfully. {"application_id":"85","account_id":86,"notification_id":217,"decision":1} 
+[2026-12-03 06:45:10] local.INFO: Application notification created successfully. {"application_id":"21","account_id":80,"notification_id":218,"decision":1} 
+[2026-12-03 06:45:29] local.INFO: Application notification created successfully. {"application_id":"45","account_id":81,"notification_id":219,"decision":1} 
+[2026-12-03 06:45:56] local.INFO: Application notification created successfully. {"application_id":"70","account_id":85,"notification_id":220,"decision":1} 
+[2026-12-03 06:46:53] local.INFO: Application notification created successfully. {"application_id":"55","account_id":83,"notification_id":221,"decision":1} 
+[2026-12-03 06:46:56] local.INFO: Application notification created successfully. {"application_id":"100","account_id":88,"notification_id":222,"decision":1} 
+[2026-12-03 06:47:12] local.INFO: Application notification created successfully. {"application_id":"110","account_id":89,"notification_id":223,"decision":1} 
+[2026-12-03 06:47:15] local.INFO: Application notification created successfully. {"application_id":"69","account_id":85,"notification_id":224,"decision":1} 
+[2026-12-03 06:47:25] local.INFO: Application notification created successfully. {"application_id":"26","account_id":80,"notification_id":225,"decision":2} 
+[2026-12-03 06:47:40] local.INFO: Application notification created successfully. {"application_id":"99","account_id":88,"notification_id":226,"decision":1} 
+[2026-12-03 06:47:43] local.INFO: Application notification created successfully. {"application_id":"79","account_id":86,"notification_id":227,"decision":1} 
+[2026-12-03 06:47:55] local.INFO: Application notification created successfully. {"application_id":"57","account_id":83,"notification_id":228,"decision":1} 
+[2026-12-03 06:48:19] local.INFO: Application notification created successfully. {"application_id":"109","account_id":89,"notification_id":229,"decision":2} 
+[2026-12-03 06:48:21] local.INFO: Application notification created successfully. {"application_id":"89","account_id":87,"notification_id":230,"decision":2} 
+[2026-12-03 06:48:25] local.INFO: Application notification created successfully. {"application_id":"66","account_id":85,"notification_id":231,"decision":1} 
+[2026-12-03 06:48:35] local.INFO: Application notification created successfully. {"application_id":"78","account_id":86,"notification_id":232,"decision":1} 
+[2026-12-03 06:48:38] local.INFO: Application notification created successfully. {"application_id":"66","account_id":85,"notification_id":233,"decision":1} 
+[2026-12-03 06:49:08] local.INFO: Application notification created successfully. {"application_id":"47","account_id":82,"notification_id":234,"decision":1} 
+[2026-12-03 06:49:43] local.INFO: Application notification created successfully. {"application_id":"65","account_id":85,"notification_id":235,"decision":2} 
+[2026-12-03 06:49:46] local.INFO: Application notification created successfully. {"application_id":"98","account_id":88,"notification_id":236,"decision":1} 
+[2026-12-03 06:49:57] local.INFO: Application notification created successfully. {"application_id":"38","account_id":80,"notification_id":237,"decision":1} 
