@@ -1,7 +1,7 @@
 
 <div
     id="confirmModal"
-    class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[10000] p-4"
+    class="hidden fixed inset-0 bg-black/50 items-center justify-center z-[10001] p-4"
 >
     <div class="bg-white w-[400px] max-w-[90%] rounded-xl p-6 shadow-lg">
         <h2 id="confirmTitle" class="text-lg font-bold mb-2 text-[#0e243a]">

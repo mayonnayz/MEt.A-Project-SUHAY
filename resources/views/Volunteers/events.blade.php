@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,7 +63,6 @@
 
         @include('components.header', ['title' => 'Events'])
 
-        {{-- Navigation --}}
         <div class="bg-[#0e243a] p-4 rounded-2xl flex gap-4 mb-6 flex-wrap">
 
             <a href="/volunteer/events"
@@ -79,13 +77,10 @@
 
         </div>
 
-        {{-- Main Container --}}
         <div class="bg-[#f5f5f5] rounded-[22px] border-[10px] border-[#0e243a] p-6 sm:p-8">
 
-            {{-- Search and Filters --}}
             <div class="mb-7">
 
-                {{-- Search --}}
                 <div class="flex items-center bg-white border-2 border-[#0e243a]
                             rounded-full px-5 py-2.5 shadow-sm
                             focus-within:ring-2 focus-within:ring-[#d39a11]/40">
@@ -112,7 +107,6 @@
 
                 </div>
 
-                {{-- Event Filters --}}
                 <div class="flex flex-wrap gap-2 mt-5" id="eventFilters">
 
                     <button
@@ -155,7 +149,6 @@
 
             </div>
 
-            {{-- Events List --}}
             <div id="eventsList" class="space-y-4">
 
                 @forelse($events as $event)
@@ -187,7 +180,6 @@
                         <div class="flex flex-col lg:flex-row lg:items-center
                                     lg:justify-between gap-5">
 
-                            {{-- Event Information --}}
                             <div class="min-w-0 flex-1">
 
                                 <div class="flex items-start gap-3 mb-3">
@@ -231,7 +223,6 @@
 
                                 </div>
 
-                                {{-- Date and Organization --}}
                                 <div class="flex flex-col sm:flex-row
                                             sm:items-center gap-3 sm:gap-6
                                             text-sm text-gray-600 ml-0 sm:ml-[52px]">
@@ -268,12 +259,10 @@
 
                             </div>
 
-                            {{-- Event Actions --}}
                             <div class="flex flex-col sm:flex-row
                                         lg:flex-col xl:flex-row
                                         gap-2 sm:gap-3 lg:items-stretch">
 
-                                {{-- View Activities --}}
                                 <button
                                     type="button"
                                     class="view-activities-btn px-6 py-2.5
@@ -302,7 +291,6 @@
                                     View Activities
                                 </button>
 
-                                {{-- Volunteer Button --}}
                                 @if($isPastEvent)
 
                                     <button
@@ -389,7 +377,6 @@
 
             </div>
 
-            {{-- No Results --}}
             <div
                 id="noResults"
                 class="hidden bg-white border-2 border-dashed
@@ -431,14 +418,11 @@
 
 </div>
 
-{{-- Confirmation Modal --}}
 @include('components.confirm-modal')
 @include('components.confirm-modal-script')
 
-{{-- Logout Modal --}}
 @include('components.logout-modal')
 
-{{-- Toast Notification --}}
 <div
     id="toast"
     class="hidden fixed top-6 right-6 z-[100]
@@ -448,7 +432,6 @@
     <span id="toastMessage"></span>
 </div>
 
-{{-- Activities Modal --}}
 <div
     id="activitiesModal"
     class="hidden fixed inset-0 z-50
@@ -482,7 +465,6 @@
             &times;
         </button>
 
-        {{-- Modal Header --}}
         <div class="px-6 sm:px-8 pt-7 pb-5
                     border-b border-gray-100">
 
@@ -520,7 +502,6 @@
 
         </div>
 
-        {{-- Modal Content --}}
         <div class="px-6 sm:px-8 py-6">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7">
@@ -577,7 +558,6 @@
 
             </div>
 
-            {{-- Activities --}}
             <div>
 
                 <div class="flex items-center justify-between mb-3">
@@ -605,7 +585,6 @@
 
         </div>
 
-        {{-- Modal Footer --}}
         <div class="px-6 sm:px-8 py-5
                     border-t border-gray-100
                     flex justify-end">
@@ -629,10 +608,6 @@
 </div>
 
 <script>
-
-    // ==========================================
-    // TOAST NOTIFICATION
-    // ==========================================
 
     function showToast(message, type = 'success') {
 
@@ -663,11 +638,6 @@
             toast.classList.remove('flex');
         }, 3500);
     }
-
-
-    // ==========================================
-    // VOLUNTEER APPLICATION
-    // ==========================================
 
     document.querySelectorAll('.volunteer-now-btn').forEach(button => {
 
@@ -739,7 +709,6 @@
 
                         }
 
-                        // Update application state
                         eventCard.dataset.alreadyApplied = '1';
 
                         volunteerButton.textContent = 'Already Applied';
@@ -765,8 +734,9 @@
                             'success'
                         );
 
-                        // Refresh current filter results.
                         filterEvents();
+
+                        return true;
 
                     } catch (error) {
 
@@ -786,6 +756,8 @@
                             'error'
                         );
 
+                        return false;
+
                     }
 
                 }
@@ -795,11 +767,6 @@
         });
 
     });
-
-
-    // ==========================================
-    // ACTIVITIES MODAL
-    // ==========================================
 
     function closeActivitiesModal() {
 
@@ -822,7 +789,6 @@
         }, 180);
 
     }
-
 
     function openActivitiesModal({ title, date, org, activities }) {
 
@@ -918,7 +884,6 @@
 
     }
 
-
     document.querySelectorAll('.view-activities-btn').forEach(btn => {
 
         btn.addEventListener('click', function () {
@@ -954,11 +919,6 @@
 
     });
 
-
-    // ==========================================
-    // EVENT FILTERS AND SEARCH
-    // ==========================================
-
     const searchInput = document.getElementById('searchInput');
 
     const eventCards = document.querySelectorAll('.event-card');
@@ -968,7 +928,6 @@
     const filterButtons = document.querySelectorAll('.event-filter');
 
     let activeFilter = 'upcoming';
-
 
     function getPhilippinesDate() {
 
@@ -988,7 +947,6 @@
         return `${values.year}-${values.month}-${values.day}`;
 
     }
-
 
     function filterEvents() {
 
@@ -1049,8 +1007,6 @@
 
         });
 
-
-        // Empty state
         if (noResults) {
 
             noResults.classList.toggle(
@@ -1062,8 +1018,6 @@
 
     }
 
-
-    // Filter button events
     filterButtons.forEach(button => {
 
         button.addEventListener('click', function () {
@@ -1107,22 +1061,13 @@
 
     });
 
-
-    // Live search
     if (searchInput) {
 
         searchInput.addEventListener('input', filterEvents);
 
     }
 
-
-    // Default Upcoming filter
     filterEvents();
-
-
-    // ==========================================
-    // ESCAPE KEY
-    // ==========================================
 
     document.addEventListener('keydown', function (event) {
 
@@ -1141,11 +1086,6 @@
 
     });
 
-
-    // ==========================================
-    // LOGOUT MODAL
-    // ==========================================
-
     function openLogoutModal() {
 
         document.getElementById('logoutModal')
@@ -1155,7 +1095,6 @@
             .classList.add('flex');
 
     }
-
 
     function closeLogoutModal() {
 

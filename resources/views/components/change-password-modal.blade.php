@@ -1,7 +1,7 @@
 
 <div
     id="changePasswordModal"
-    class="hidden fixed inset-0 bg-black/50 z-[100001]
+    class="hidden fixed inset-0 bg-black/50 z-[10000]
            items-center justify-center p-4"
 >
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">

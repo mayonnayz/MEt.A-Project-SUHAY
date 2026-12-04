@@ -93,7 +93,11 @@
 </div>
 @include('components.profile-modal')
 @include('components.change-password-modal')
-@include('components.confirm-modal')
+
+
+    @include('components.confirm-modal')
+    @include('components.confirm-modal-script')
+
 <script src="{{ asset('js/header.js') }}"></script>
 
 
