@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Auth;
 
 class volunteer_controller extends Controller
 {
-    /* =========================================================
-        DASHBOARD
-    ========================================================= */
     public function dashboard()
     {
         $userId = session('user_id');
@@ -23,7 +20,23 @@ class volunteer_controller extends Controller
 
         $user = $userResponse->json()[0] ?? null;
 
-        // APPLICATIONS
+        if ($user) {
+            $pictureResponse = Http::withHeaders([
+                'apikey' => env('SUPABASE_SERVICE_KEY'),
+                'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
+            ])->get(env('SUPABASE_URL') . '/rest/v1/media_table', [
+                'select' => 'path',
+                'key_id' => 'eq.' . $userId,
+                'type' => 'eq.PROFILE_PICTURE',
+                'order' => 'id.desc',
+                'limit' => 1,
+            ]);
+
+            if ($pictureResponse->successful() && !empty($pictureResponse->json()[0]['path'])) {
+                $user['profile_picture'] = $pictureResponse->json()[0]['path'];
+            }
+        }
+
         $response = Http::withHeaders([
             'apikey' => env('SUPABASE_SERVICE_KEY'),
             'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
@@ -43,9 +56,6 @@ class volunteer_controller extends Controller
         ));
     }
 
-    /* =========================================================
-        UPDATE ACCOUNT
-    ========================================================= */
     public function updateAccount(Request $request)
     {
         $userId = session('user_id');
@@ -101,22 +111,18 @@ class volunteer_controller extends Controller
                 'select' => '*'
             ]);
 
-        if (!$ngoResponse->successful()) {
-          
-        }
-
-        $ngos = $ngoResponse->json();
+        $ngos = $ngoResponse->successful() && is_array($ngoResponse->json())
+            ? $ngoResponse->json()
+            : [];
 
         $accountResponse = Http::withHeaders($headers)
             ->get(env('SUPABASE_URL') . '/rest/v1/bank_accounts', [
                 'select' => '*'
             ]);
 
-        if (!$accountResponse->successful()) {
-            
-        }
-
-        $bankAccounts = $accountResponse->json();
+        $bankAccounts = $accountResponse->successful() && is_array($accountResponse->json())
+            ? $accountResponse->json()
+            : [];
 
         foreach ($ngos as &$ngo) {
             $ngo['bank_accounts'] = array_values(
@@ -131,29 +137,30 @@ class volunteer_controller extends Controller
 
         unset($ngo);
 
-        $logoIds = array_filter(array_column($ngos, 'logo'));
         $logoMap = [];
+        $ngoIds = array_filter(array_column($ngos, 'id'));
 
-        if (!empty($logoIds)) {
-            $ids = implode(',', $logoIds);
-
+        if (!empty($ngoIds)) {
             $mediaResponse = Http::withHeaders($headers)
                 ->get(env('SUPABASE_URL') . '/rest/v1/media_table', [
-                    'select' => 'id,path',
-                    'id' => 'in.(' . $ids . ')',
-                    'type' => 'eq.NGO_LOGO'
+                    'select' => 'key_id,path',
+                    'type' => 'eq.NGO_LOGO',
+                    'key_id' => 'in.(' . implode(',', $ngoIds) . ')',
+                    'order' => 'id.desc',
                 ]);
 
             if ($mediaResponse->successful()) {
-                foreach ($mediaResponse->json() as $media) {
-                    $logoMap[$media['id']] = $media['path'];
+                foreach (($mediaResponse->json() ?? []) as $media) {
+                    if (isset($media['key_id'], $media['path'])
+                        && !isset($logoMap[$media['key_id']])) {
+                        $logoMap[$media['key_id']] = $media['path'];
+                    }
                 }
             }
         }
 
         foreach ($ngos as &$ngo) {
-            $logoId = $ngo['logo'] ?? null;
-            $ngo['logo_url'] = $logoId ? ($logoMap[$logoId] ?? null) : null;
+            $ngo['logo_url'] = $logoMap[$ngo['id']] ?? null;
         }
 
         unset($ngo);
@@ -225,22 +232,6 @@ class volunteer_controller extends Controller
             }
         }
 
-        // GET USER APPLICATIONS
-        if ($accountId) {
-            $appResponse = Http::withHeaders([
-                'apikey' => env('SUPABASE_SERVICE_KEY'),
-                'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
-            ])->get(env('SUPABASE_URL') . '/rest/v1/volunteer_applications?select=volunteer_event_id&account_id=eq.' . $accountId);
-
-            if ($appResponse->successful()) {
-                $applications = collect($appResponse->json())
-                    ->pluck('volunteer_event_id')
-                    ->map(fn($id) => (string) $id)
-                    ->toArray();
-            }
-        }
-
-        // GET EVENTS
         $response = Http::withHeaders([
             'apikey' => env('SUPABASE_SERVICE_KEY'),
             'Authorization' => 'Bearer ' . env('SUPABASE_SERVICE_KEY'),
@@ -288,13 +279,12 @@ class volunteer_controller extends Controller
         return view('Volunteers.events', compact('events', 'applications'));
     }
 
- 
     public function applications(Request $request)
     {
         $userId = session('user_id');
 
         if (!$userId) {
-            redirect()->route('login.page')->with('error', 'Please log in first.');
+            return redirect()->route('login.page')->with('error', 'Please log in first.');
         }
 
         $headers = [
@@ -464,7 +454,7 @@ class volunteer_controller extends Controller
         $userId = session('user_id');
 
         if (!$userId) {
-            redirect()->route('login.page')->with('error', 'Please log in first.');
+            return redirect()->route('login.page')->with('error', 'Please log in first.');
         }
 
         $headers = [

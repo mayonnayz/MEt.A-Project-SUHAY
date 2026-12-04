@@ -5,18 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Str;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 class member_profile_controller extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | SUPABASE HELPERS
-    |--------------------------------------------------------------------------
-    */
 
     private function supabaseUrl()
     {
@@ -34,22 +29,10 @@ class member_profile_controller extends Controller
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | AUTHENTICATED ACCOUNT ID
-    |--------------------------------------------------------------------------
-    */
-
     private function accountId()
     {
         return session('user_id') ?? session('account_id');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | GET PROFILE
-    |--------------------------------------------------------------------------
-    */
 
     public function show()
     {
@@ -63,7 +46,6 @@ class member_profile_controller extends Controller
                 ], 401);
             }
 
-            // Retrieve account information.
             $response = Http::withHeaders($this->supabaseHeaders())
                 ->get($this->supabaseUrl() . '/rest/v1/accounts', [
                     'id' => 'eq.' . $accountId,
@@ -84,7 +66,6 @@ class member_profile_controller extends Controller
                 ], 404);
             }
 
-            // Retrieve profile picture.
             $pictureResponse = Http::withHeaders($this->supabaseHeaders())
                 ->get($this->supabaseUrl() . '/rest/v1/media_table', [
                     'key_id' => 'eq.' . $accountId,
@@ -118,12 +99,6 @@ class member_profile_controller extends Controller
         }
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | UPDATE PROFILE
-    |--------------------------------------------------------------------------
-    */
-
     public function update(Request $request)
     {
         try {
@@ -145,22 +120,22 @@ class member_profile_controller extends Controller
                     'birth_date' => [
                         'nullable',
                         'date',
-                        'before_or_equal:' . now()->subYears(18)->toDateString(),
+                        'before_or_equal:' . now('Asia/Manila')->subYearsNoOverflow(18)->toDateString(),
                     ],
                     'contact_number' => 'nullable|string|max:30',
-                    'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+                    'profile_picture' => 'nullable|file|image|mimes:jpg,jpeg,png|mimetypes:image/jpeg,image/png|max:2048',
                 ],
                 [
                     'birth_date.before_or_equal' =>
                         'You must be at least 18 years old.',
+                    'profile_picture.file' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as a profile picture.',
+                    'profile_picture.image' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as a profile picture.',
+                    'profile_picture.mimes' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as a profile picture.',
+                    'profile_picture.mimetypes' => 'Only image files (JPG, JPEG, or PNG) can be uploaded as a profile picture.',
+                    'profile_picture.max' => 'The profile picture must not be larger than 2MB.',
+                    'profile_picture.uploaded' => 'The profile picture failed to upload. Please use a JPG, JPEG, or PNG image under 2MB.',
                 ]
             );
-
-            /*
-            |--------------------------------------------------------------------------
-            | CHECK EMAIL DUPLICATION
-            |--------------------------------------------------------------------------
-            */
 
             $emailCheck = Http::withHeaders($this->supabaseHeaders())
                 ->get($this->supabaseUrl() . '/rest/v1/accounts', [
@@ -171,7 +146,12 @@ class member_profile_controller extends Controller
                 ]);
 
             if (!$emailCheck->successful()) {
-                throw new \Exception('Unable to validate email address.');
+                Log::error('Profile email check failed.', [
+                    'status' => $emailCheck->status(),
+                    'response' => $emailCheck->body(),
+                ]);
+
+                throw new \RuntimeException('Your email address could not be checked. Please try again.');
             }
 
             if (!empty($emailCheck->json())) {
@@ -179,14 +159,9 @@ class member_profile_controller extends Controller
                     ->withErrors([
                         'email' => 'This email address is already in use.'
                     ])
-                    ->withInput();
+                    ->withInput()
+                    ->with('error', 'This email address is already in use.');
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE ACCOUNT INFORMATION
-            |--------------------------------------------------------------------------
-            */
 
             $accountData = [
                 'first_name' => $validated['first_name'],
@@ -210,21 +185,16 @@ class member_profile_controller extends Controller
             if (!$accountResponse->successful()) {
                 Log::error('Account update failed.', [
                     'account_id' => $accountId,
-                    'status' => $accountResponse->status()
+                    'status' => $accountResponse->status(),
+                    'response' => $accountResponse->body(),
                 ]);
 
-                throw new \Exception('Unable to update account information.');
+                throw new \RuntimeException('Your account details could not be saved. Please try again.');
             }
 
             if (empty($accountResponse->json())) {
-                throw new \Exception('No matching account was updated.');
+                throw new \RuntimeException('Your account could not be found. Please log in again.');
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | PROFILE PICTURE UPLOAD
-            |--------------------------------------------------------------------------
-            */
 
             $profilePictureUrl = session('profile_picture');
 
@@ -232,9 +202,7 @@ class member_profile_controller extends Controller
 
                 $file = $request->file('profile_picture');
 
-                $extension = strtolower(
-                    $file->getClientOriginalExtension()
-                );
+                $extension = $file->extension() === 'png' ? 'png' : 'jpg';
 
                 $filename = $accountId . '_' .
                     time() . '_' .
@@ -260,21 +228,19 @@ class member_profile_controller extends Controller
                 if (!$uploadResponse->successful()) {
                     Log::error('Profile picture upload failed.', [
                         'account_id' => $accountId,
-                        'status' => $uploadResponse->status()
+                        'bucket' => $bucket,
+                        'status' => $uploadResponse->status(),
+                        'response' => $uploadResponse->body(),
                     ]);
 
-                    throw new \Exception('Unable to upload profile picture.');
+                    throw new \RuntimeException(
+                        'Your details were saved, but the profile picture could not be uploaded. Please try again.'
+                    );
                 }
 
                 $profilePictureUrl = $this->supabaseUrl() .
                     '/storage/v1/object/public/' .
                     $bucket . '/' . $storagePath;
-
-                /*
-                |--------------------------------------------------------------------------
-                | CHECK EXISTING PROFILE PICTURE RECORD
-                |--------------------------------------------------------------------------
-                */
 
                 $mediaResponse = Http::withHeaders($this->supabaseHeaders())
                     ->get($this->supabaseUrl() . '/rest/v1/media_table', [
@@ -285,16 +251,18 @@ class member_profile_controller extends Controller
                     ]);
 
                 if (!$mediaResponse->successful()) {
-                    throw new \Exception('Unable to retrieve media record.');
+                    Log::error('Profile picture media lookup failed.', [
+                        'account_id' => $accountId,
+                        'status' => $mediaResponse->status(),
+                        'response' => $mediaResponse->body(),
+                    ]);
+
+                    throw new \RuntimeException(
+                        'Your details were saved, but the profile picture could not be saved. Please try again.'
+                    );
                 }
 
                 $existingMedia = $mediaResponse->json()[0] ?? null;
-
-                /*
-                |--------------------------------------------------------------------------
-                | UPDATE OR INSERT MEDIA RECORD
-                |--------------------------------------------------------------------------
-                */
 
                 if ($existingMedia) {
 
@@ -330,20 +298,15 @@ class member_profile_controller extends Controller
                 if (!$saveMediaResponse->successful()) {
                     Log::error('Media record update failed.', [
                         'account_id' => $accountId,
-                        'status' => $saveMediaResponse->status()
+                        'status' => $saveMediaResponse->status(),
+                        'response' => $saveMediaResponse->body(),
                     ]);
 
-                    throw new \Exception(
-                        'Unable to save profile picture information.'
+                    throw new \RuntimeException(
+                        'Your details were saved, but the profile picture could not be saved. Please try again.'
                     );
                 }
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE SESSION
-            |--------------------------------------------------------------------------
-            */
 
             $fullName = trim(
                 $validated['first_name'] . ' ' . $validated['last_name']
@@ -366,13 +329,29 @@ class member_profile_controller extends Controller
             );
 
         } catch (ValidationException $e) {
-            throw $e;
+
+            return back()
+                ->withErrors($e->errors())
+                ->withInput()
+                ->with('error', collect($e->errors())->flatten()->first());
+
+        } catch (\RuntimeException $e) {
+
+            Log::error('Profile update failed.', [
+                'account_id' => $accountId ?? null,
+                'message' => $e->getMessage()
+            ]);
+
+            return back()->withInput()->with('error', $e->getMessage());
 
         } catch (\Throwable $e) {
 
             Log::error('Profile update failed.', [
                 'account_id' => $accountId ?? null,
-                'message' => $e->getMessage()
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
             ]);
 
             return back()->withInput()->with(
@@ -381,12 +360,6 @@ class member_profile_controller extends Controller
             );
         }
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | CHANGE PASSWORD
-    |--------------------------------------------------------------------------
-    */
 
     public function changePassword(Request $request)
     {
@@ -400,12 +373,6 @@ class member_profile_controller extends Controller
                     'Your session has expired. Please log in again.'
                 );
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDATE PASSWORD FIELDS
-            |--------------------------------------------------------------------------
-            */
 
             $validated = $request->validate([
                 'current_password' => [
@@ -434,12 +401,6 @@ class member_profile_controller extends Controller
                     'Your new password must contain at least 12 characters.',
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | RETRIEVE CURRENT ACCOUNT PASSWORD
-            |--------------------------------------------------------------------------
-            */
-
             $accountResponse = Http::withHeaders($this->supabaseHeaders())
                 ->get($this->supabaseUrl() . '/rest/v1/accounts', [
                     'id' => 'eq.' . $accountId,
@@ -460,18 +421,11 @@ class member_profile_controller extends Controller
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | VERIFY CURRENT PASSWORD
-            |--------------------------------------------------------------------------
-            */
-
             $storedPassword = (string) $account['password'];
             $submittedPassword = $validated['current_password'];
 
             $isValidPassword = false;
 
-            // First, verify a Laravel hashed password.
             try {
                 $isValidPassword = Hash::check(
                     $submittedPassword,
@@ -481,7 +435,6 @@ class member_profile_controller extends Controller
                 $isValidPassword = false;
             }
 
-            // Temporary support for existing plaintext passwords.
             if (!$isValidPassword) {
                 $isValidPassword = hash_equals(
                     $storedPassword,
@@ -498,21 +451,9 @@ class member_profile_controller extends Controller
                     ->withInput();
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | HASH NEW PASSWORD
-            |--------------------------------------------------------------------------
-            */
-
             $newPasswordHash = Hash::make(
                 $validated['new_password']
             );
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE PASSWORD IN SUPABASE
-            |--------------------------------------------------------------------------
-            */
 
             $updateResponse = Http::withHeaders(
                 array_merge($this->supabaseHeaders(), [
@@ -538,18 +479,11 @@ class member_profile_controller extends Controller
                 throw new \Exception('Unable to update password.');
             }
 
-            // Confirm that Supabase updated the matching account.
             $updatedAccounts = $updateResponse->json();
 
             if (empty($updatedAccounts)) {
                 throw new \Exception('No matching account was updated.');
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | REGENERATE SESSION
-            |--------------------------------------------------------------------------
-            */
 
             $request->session()->regenerate();
 
