@@ -89,6 +89,89 @@ class event_controller extends Controller
         return view('events', compact('events'));
     }
 
+    public function assignments()
+    {
+        $ngoId = $this->getNgoIdOrNull();
+        $query = [
+            'select' => 'id,name,description,status,date,ngo_id',
+            'order' => 'date.desc',
+        ];
+
+        if ($ngoId) {
+            $query['ngo_id'] = "eq.$ngoId";
+        }
+
+        $response = $this->supabase()
+            ->get(env('SUPABASE_URL') . '/rest/v1/volunteer_events', $query);
+        $response->throw();
+
+        $events = collect($response->json() ?? []);
+        $assignmentCounts = $this->assignmentCountsForEvents($events);
+        $events = $events->map(function ($event) use ($assignmentCounts) {
+            $event['volunteer_count'] = $assignmentCounts->get($event['id'], 0);
+
+            return $event;
+        });
+
+        return view('assignments', compact('events'));
+    }
+
+    public function assignedCount($eventId)
+    {
+        $event = collect([['id' => $eventId]]);
+        $count = $this->assignmentCountsForEvents($event)->get($eventId, 0);
+
+        return response()->json(['count' => $count]);
+    }
+
+    private function assignmentCountsForEvents($events)
+    {
+        $eventIds = $events->pluck('id')->all();
+        if (empty($eventIds)) {
+            return collect();
+        }
+
+        $activitiesResponse = $this->supabase()->get(
+            env('SUPABASE_URL') . '/rest/v1/volunteer_activities',
+            [
+                'select' => 'id,volunteer_event_id',
+                'volunteer_event_id' => 'in.(' . implode(',', $eventIds) . ')',
+            ]
+        );
+        $activitiesResponse->throw();
+
+        $activities = collect($activitiesResponse->json() ?? []);
+        $activityEventIds = $activities->pluck('volunteer_event_id', 'id');
+        $activityIds = $activities->pluck('id')->all();
+        if (empty($activityIds)) {
+            return collect();
+        }
+
+        $assignmentsResponse = $this->supabase()->get(
+            env('SUPABASE_URL') . '/rest/v1/volunteer_assignments',
+            [
+                'select' => 'activity_id,account_id',
+                'activity_id' => 'in.(' . implode(',', $activityIds) . ')',
+            ]
+        );
+        $assignmentsResponse->throw();
+
+        $assignedAccountsByEvent = [];
+        foreach (collect($assignmentsResponse->json() ?? []) as $assignment) {
+            $eventId = $activityEventIds->get($assignment['activity_id'] ?? null);
+            $accountId = $assignment['account_id'] ?? null;
+
+            if ($eventId !== null && $accountId !== null) {
+                $assignedAccountsByEvent[$eventId][$accountId] = true;
+            }
+        }
+
+        return collect($assignedAccountsByEvent)
+            ->map(function ($accounts) {
+                return count($accounts);
+            });
+    }
+
 
     public function deleteActivity($id)
     {
