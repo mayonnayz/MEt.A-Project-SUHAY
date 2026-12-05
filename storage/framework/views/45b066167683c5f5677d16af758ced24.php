@@ -118,27 +118,32 @@
             try {
                 const result = await callback();
 
-                    if (result === true || result?.success === true) {
+                // Form submission has started.
+                // Keep the modal open and loading until the page navigates.
+                if (result?.submitted === true) {
+                    return;
+                }
 
-                        confirmBusy = false;
-                        closeConfirmModal();
+                // Close only when the action has actually completed.
+                if (result === true || result?.success === true) {
 
-                    } else {
+                    confirmBusy = false;
+                    closeConfirmModal();
 
-                        confirmBusy = false;
+                } else {
 
-                        if (result?.title) {
-                            document.getElementById('confirmTitle').textContent =
-                                result.title;
-                        }
+                    confirmBusy = false;
 
-                        if (result?.message) {
-                            document.getElementById('confirmMessage').textContent =
-                                result.message;
-                        }
-
-                        resetConfirmButton('Try Again');
+                    if (result?.title) {
+                        document.getElementById('confirmTitle').textContent = result.title;
                     }
+
+                    if (result?.message) {
+                        document.getElementById('confirmMessage').textContent = result.message;
+                    }
+
+                    resetConfirmButton('Try Again');
+                }
 
             } catch (error) {
 
@@ -168,8 +173,6 @@
 
 })();
 
-
-// Handle NGO Update Post actions
 window.confirmUpdatePostAction = function (button) {
 
     const form = button.closest('form');
@@ -186,21 +189,58 @@ window.confirmUpdatePostAction = function (button) {
 
         onConfirm: async () => {
 
-            // Give the browser time to display the spinner
             await new Promise(resolve => {
-                requestAnimationFrame(() => {
-                    setTimeout(resolve, 200);
-                });
+                requestAnimationFrame(() => setTimeout(resolve, 200));
             });
 
-            // Submit Laravel form
-            form.submit();
+            // Submit the form without triggering another confirmation.
+            HTMLFormElement.prototype.submit.call(form);
 
-            // Tell the modal handler that submission was triggered.
-            // It will remain visible until the page navigates.
-            return true;
+            // Tell the modal handler to keep showing the loading state.
+            return { submitted: true };
         }
     });
+};
+
+window.confirmProfileUpdate = function (event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById('profileForm');
+
+    if (!form) {
+        console.error('Profile form not found.');
+        return false;
+    }
+
+    if (!form.reportValidity()) {
+        return false;
+    }
+
+    window.showConfirmModal({
+
+        title: 'Save Profile Changes',
+
+        message: 'Are you sure you want to save your updated profile information?',
+
+        confirmText: 'Yes, Save Changes',
+
+        cancelText: 'Cancel',
+
+        onConfirm: async () => {
+
+            await new Promise(resolve => {
+                requestAnimationFrame(() => setTimeout(resolve, 500));
+            });
+
+            HTMLFormElement.prototype.submit.call(form);
+
+            return { submitted: true };
+        }
+
+    });
+
+    return false;
 };
 
 </script>

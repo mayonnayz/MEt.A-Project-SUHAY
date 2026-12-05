@@ -10,6 +10,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap"
         rel="stylesheet">
 
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css"
+    >
+
     <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
@@ -136,6 +141,181 @@
         .signup-field:nth-child(7) {
             transition-delay: 0.4s;
         }
+
+        .success-pop {
+            animation: successPop 0.35s ease-out;
+        }
+
+        @keyframes successPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .flatpickr-calendar {
+            font-family: 'Poppins', sans-serif;
+            width: 340px;
+            padding: 12px 10px 14px;
+            border-radius: 18px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 12px 32px rgba(14, 36, 58, 0.18);
+            background: #ffffff;
+        }
+        .flatpickr-calendar:before,
+        .flatpickr-calendar:after { display: none; }
+
+        .flatpickr-months { align-items: center; margin-bottom: 6px; }
+        .flatpickr-months .flatpickr-month {
+            height: 44px;
+            color: #0e243a;
+            fill: #0e243a;
+        }
+        .flatpickr-current-month {
+            font-size: 22px;
+            font-weight: 500;
+            padding-top: 6px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 22px;
+            color: #0e243a;
+            background: transparent;
+            border-radius: 8px;
+            padding: 2px 4px;
+        }
+        .flatpickr-current-month .flatpickr-monthDropdown-months:hover { background: #f3f4f6; }
+        .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+            background: #ffffff;
+            color: #0e243a;
+            font-size: 14px;
+        }
+        .flatpickr-current-month input.cur-year {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 22px;
+            color: #0e243a;
+        }
+        .numInputWrapper:hover { background: transparent; }
+        .numInputWrapper span { display: none; }
+        .flatpickr-current-month .numInputWrapper { display: none; }
+
+        .flatpickr-current-month .flatpickr-yearDropdown {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 22px;
+            color: #0e243a;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 2px 4px;
+            cursor: pointer;
+            outline: none;
+        }
+        .flatpickr-current-month .flatpickr-yearDropdown:hover { background: #f3f4f6; }
+        .flatpickr-current-month .flatpickr-yearDropdown option {
+            background: #ffffff;
+            color: #0e243a;
+            font-size: 14px;
+        }
+
+        .flatpickr-months .flatpickr-prev-month,
+        .flatpickr-months .flatpickr-next-month {
+            top: 8px;
+            padding: 8px 12px;
+            color: #0e243a;
+            fill: #0e243a;
+        }
+        .flatpickr-months .flatpickr-prev-month:hover svg,
+        .flatpickr-months .flatpickr-next-month:hover svg { fill: #d39a11; }
+        .flatpickr-months .flatpickr-prev-month.flatpickr-disabled,
+        .flatpickr-months .flatpickr-next-month.flatpickr-disabled { display: none; }
+
+        .flatpickr-weekdays { height: 34px; margin-bottom: 2px; }
+        span.flatpickr-weekday {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            color: #6b7280;
+            background: transparent;
+        }
+
+        .flatpickr-innerContainer,
+        .flatpickr-rContainer,
+        .flatpickr-days,
+        .dayContainer {
+            width: 100%;
+            min-width: 100%;
+            max-width: 100%;
+        }
+        .flatpickr-day {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            font-size: 15px;
+            color: #1f2937;
+            max-width: none;
+            width: 14.2857%;
+            flex-basis: 14.2857%;
+            height: 44px;
+            line-height: 42px;
+            margin: 1px 0;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+        }
+        .flatpickr-day:hover,
+        .flatpickr-day:focus {
+            background: #fdf3cf;
+            border-color: #fdf3cf;
+        }
+
+        .flatpickr-day.prevMonthDay,
+        .flatpickr-day.nextMonthDay {
+            color: #d1d5db;
+        }
+        .flatpickr-day.prevMonthDay:hover,
+        .flatpickr-day.nextMonthDay:hover {
+            background: #f9fafb;
+            border-color: #f9fafb;
+        }
+
+        .flatpickr-day.today {
+            border-color: #6b7280;
+            background: transparent;
+        }
+        .flatpickr-day.today:hover {
+            background: #fdf3cf;
+            border-color: #6b7280;
+            color: #1f2937;
+        }
+
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.selected.prevMonthDay,
+        .flatpickr-day.selected.nextMonthDay {
+            background: #f2c94c;
+            border-color: #f2c94c;
+            color: #0e243a;
+            font-weight: 700;
+        }
+
+        .flatpickr-day.flatpickr-disabled,
+        .flatpickr-day.flatpickr-disabled:hover {
+            color: #e5e7eb;
+            background: transparent;
+            border-color: transparent;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 
@@ -251,6 +431,7 @@
                             <input type="text"
                                 id="firstName"
                                 name="first_name"
+                                value="<?php echo e(old('first_name')); ?>"
                                 placeholder="First Name (max 100 characters)"
                                 maxlength="100"
                                 autocomplete="given-name"
@@ -263,6 +444,7 @@
                             <input type="text"
                                 id="lastName"
                                 name="last_name"
+                                value="<?php echo e(old('last_name')); ?>"
                                 placeholder="Last Name (max 100 characters)"
                                 maxlength="100"
                                 autocomplete="family-name"
@@ -278,6 +460,7 @@
                         <input type="email"
                             id="signupEmail"
                             name="email"
+                            value="<?php echo e(old('email')); ?>"
                             placeholder="Email Address"
                             class="w-full outline-none"
                             required>
@@ -302,6 +485,7 @@
                             <input type="text"
                                 id="address"
                                 name="address"
+                                value="<?php echo e(old('address')); ?>"
                                 placeholder="Enter Complete Address"
                                 autocomplete="street-address"
                                 class="w-full outline-none"
@@ -316,16 +500,27 @@
 
 
                     <div class="signup-field flex items-center border rounded-full px-5 py-3 bg-white shadow-sm w-[650px] mb-3">
-                        <label for="birthdate"
+                        <label id="birthdateLabel"
                             class="text-gray-400 whitespace-nowrap pr-3 mr-3 border-r border-gray-300 cursor-pointer select-none">
                             Birthday
                         </label>
 
-                        <input type="date"
+                        <input type="text"
                             id="birthdate"
                             name="birthdate"
+                            value="<?php echo e(old('birthdate')); ?>"
+                            placeholder="mm/dd/yyyy"
+                            autocomplete="off"
                             class="w-full outline-none text-gray-500 bg-transparent"
                             required>
+
+                        <svg id="birthdateIcon"
+                            class="w-5 h-5 ml-3 text-gray-400 cursor-pointer flex-shrink-0"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="16" rx="2"/>
+                            <path d="M8 3v4M16 3v4M3 10h18"/>
+                        </svg>
                     </div>
 
 
@@ -333,7 +528,12 @@
                         <input type="tel"
                             id="contactNumber"
                             name="contact_number"
-                            placeholder="Contact Number"
+                            value="<?php echo e(old('contact_number')); ?>"
+                            placeholder="Contact Number (e.g. 09171234567)"
+                            maxlength="11"
+                            inputmode="numeric"
+                            pattern="09[0-9]{9}"
+                            autocomplete="tel"
                             class="w-full outline-none"
                             required>
                     </div>
@@ -394,6 +594,48 @@
             </button>
         </div>
     </div>
+
+    <?php
+        $signupSuccess = session('signup_success');
+    ?>
+
+    <div id="successModal"
+        class="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999] <?php echo e($signupSuccess ? '' : 'hidden'); ?>">
+
+        <div class="success-pop bg-white rounded-3xl shadow-2xl w-[420px] max-w-[92vw] overflow-hidden text-center">
+
+            <div class="h-2 bg-[#f2c94c]"></div>
+
+            <div class="p-8">
+
+                <div class="mx-auto mb-5 w-20 h-20 rounded-full bg-[#0e243a] flex items-center justify-center">
+                    <svg class="w-10 h-10 text-[#f2c94c]" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.5l4.5 4.5L19 7.5"/>
+                    </svg>
+                </div>
+
+                <h2 class="text-2xl font-extrabold text-[#0e243a] mb-2">
+                    ACCOUNT CREATED!
+                </h2>
+
+                <p class="text-gray-600 mb-7">
+                    <?php echo e(is_string($signupSuccess) ? $signupSuccess : 'Your account has been created successfully. You can now log in.'); ?>
+
+                </p>
+
+                <button id="closeSuccessModal"
+                    type="button"
+                    class="w-full bg-[#0e243a] text-yellow-400 py-3 rounded-full font-bold text-lg hover:opacity-90 transition">
+                    OK
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
 
     <script>
         const authContainer = document.getElementById('authContainer');
@@ -510,6 +752,127 @@
         restrictNameInput(document.getElementById('lastName'));
 
 
+        const contactInput = document.getElementById('contactNumber');
+
+        contactInput.addEventListener('input', function () {
+            const cleaned = this.value.replace(/\D/g, '').slice(0, 11);
+
+            if (cleaned !== this.value) {
+                const removed = this.value.length - cleaned.length;
+                const cursor = Math.max(0, this.selectionStart - removed);
+
+                this.value = cleaned;
+                this.setSelectionRange(cursor, cursor);
+            }
+        });
+
+
+        function getLatestAllowedBirthdate() {
+            const today = new Date();
+            const year = today.getFullYear() - 18;
+            const month = today.getMonth();
+            let latest = new Date(year, month, today.getDate());
+
+            if (latest.getMonth() !== month) {
+                latest = new Date(year, month + 1, 0);
+            }
+
+            return latest;
+        }
+
+        function formatYmd(date) {
+            return date.getFullYear() + '-'
+                + String(date.getMonth() + 1).padStart(2, '0') + '-'
+                + String(date.getDate()).padStart(2, '0');
+        }
+
+        const latestBirthdate = getLatestAllowedBirthdate();
+        const earliestBirthdate = new Date(latestBirthdate.getFullYear() - 100, 0, 1);
+
+        function addYearDropdown(instance) {
+            const wrapper = instance.currentYearElement.parentNode;
+            const select = document.createElement('select');
+
+            select.className = 'flatpickr-yearDropdown';
+            select.setAttribute('aria-label', 'Year');
+
+            for (let year = latestBirthdate.getFullYear(); year >= earliestBirthdate.getFullYear(); year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                select.appendChild(option);
+            }
+
+            select.addEventListener('change', function () {
+                instance.changeYear(parseInt(this.value, 10));
+            });
+
+            wrapper.parentNode.insertBefore(select, wrapper.nextSibling);
+            instance.yearDropdown = select;
+            syncYearDropdown(instance);
+        }
+
+        function syncYearDropdown(instance) {
+            if (instance.yearDropdown) {
+                instance.yearDropdown.value = instance.currentYear;
+            }
+        }
+
+        let birthPicker = null;
+
+        if (window.flatpickr) {
+            birthPicker = flatpickr('#birthdate', {
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'm/d/Y',
+                altInputClass: 'w-full outline-none bg-transparent text-[#0e243a] placeholder-gray-400 cursor-pointer',
+                minDate: earliestBirthdate,
+                maxDate: latestBirthdate,
+                disableMobile: true,
+                allowInput: false,
+                monthSelectorType: 'dropdown',
+                onReady: function (selectedDates, dateStr, instance) {
+                    addYearDropdown(instance);
+                },
+                onOpen: function (selectedDates, dateStr, instance) {
+                    if (selectedDates.length === 0) {
+                        instance.jumpToDate(latestBirthdate);
+                    }
+
+                    syncYearDropdown(instance);
+                },
+                onYearChange: function (selectedDates, dateStr, instance) {
+                    syncYearDropdown(instance);
+                },
+                onMonthChange: function (selectedDates, dateStr, instance) {
+                    syncYearDropdown(instance);
+                }
+            });
+
+            const openBirthPicker = () => birthPicker.open();
+
+            document.getElementById('birthdateLabel').addEventListener('click', openBirthPicker);
+            document.getElementById('birthdateIcon').addEventListener('click', openBirthPicker);
+        }
+
+
+        const successModal = document.getElementById('successModal');
+
+        document.getElementById('closeSuccessModal').addEventListener('click', function () {
+            successModal.classList.add('hidden');
+
+            if (authContainer.classList.contains('signup-active')) {
+                showLogin.click();
+            }
+
+            const loginEmail = document.querySelector('form[action="/login"] input[name="email"]');
+
+            if (loginEmail) {
+                loginEmail.focus();
+            }
+        });
+
+
         const signupForm = document.getElementById('signupForm');
 
         const errorModal = document.getElementById('errorModal');
@@ -524,6 +887,13 @@
         closeErrorModal.addEventListener('click', function () {
             errorModal.classList.add('hidden');
         });
+
+        <?php if(session('signup_error')): ?>
+            authContainer.classList.add('signup-active');
+            imageGradient.classList.remove('bg-gradient-to-l');
+            imageGradient.classList.add('bg-gradient-to-r');
+            showError(<?php echo json_encode(session('signup_error'), 15, 512) ?>);
+        <?php endif; ?>
 
         signupForm.addEventListener('submit', function (event) {
 
@@ -611,7 +981,13 @@
                 return;
             }
 
-            const phoneRegex = /^(09|\+639)\d{9}$/;
+            if (birthdate > formatYmd(latestBirthdate)) {
+                event.preventDefault();
+                showError('You must be at least 18 years old to create an account.');
+                return;
+            }
+
+            const phoneRegex = /^09\d{9}$/;
 
             if (contactNumber === '') {
                 event.preventDefault();
@@ -622,7 +998,7 @@
             if (!phoneRegex.test(contactNumber)) {
                 event.preventDefault();
                 showError(
-                    'Please enter a valid Philippine contact number, such as 09171234567.'
+                    'Contact number must be exactly 11 digits and start with 09, such as 09171234567.'
                 );
                 return;
             }
