@@ -157,9 +157,10 @@
                                             overflow-hidden">
 
                                     <img
-                                        src="<?php echo e($ngo['logo_url'] ?? asset('images/suhayLogo.png')); ?>"
+                                        src="<?php echo e(!empty($ngo['logo_url']) ? $ngo['logo_url'] : asset('images/suhayLogo.png')); ?>"
                                         alt="<?php echo e($ngo['name'] ?? 'NGO Logo'); ?>"
                                         class="w-full h-full object-contain p-2"
+                                        onerror="this.onerror=null; this.src='<?php echo e(asset('images/suhayLogo.png')); ?>';"
                                     >
 
                                 </div>
@@ -1008,6 +1009,44 @@
 
 <script src="<?php echo e(asset('js/donate.js')); ?>"></script>
 
+<script>
+    (function () {
+        const searchInput = document.getElementById('searchInput');
+        const cards = document.querySelectorAll('#ngoList .ngo-card');
+        const noResults = document.getElementById('noResults');
+
+        if (!searchInput) {
+            return;
+        }
+
+        function filterNgos() {
+            const search = searchInput.value.toLowerCase().trim();
+            let visible = 0;
+
+            cards.forEach(function (card) {
+                const text = [
+                    card.dataset.name || '',
+                    card.dataset.address || '',
+                    card.dataset.contact || ''
+                ].join(' ');
+
+                const matches = search === '' || text.includes(search);
+
+                card.classList.toggle('hidden', !matches);
+
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            if (noResults) {
+                noResults.classList.toggle('hidden', visible > 0 || cards.length === 0);
+            }
+        }
+
+        searchInput.addEventListener('input', filterNgos);
+    })();
+</script>
+
 </body>
-</html>
-<?php /**PATH C:\Sysands\MEt.A-Project-SUHAY\resources\views/Volunteers/ngos.blade.php ENDPATH**/ ?>
+</html><?php /**PATH C:\Sysands\MEt.A-Project-SUHAY\resources\views/Volunteers/ngos.blade.php ENDPATH**/ ?>

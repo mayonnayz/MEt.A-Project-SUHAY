@@ -21,20 +21,16 @@ class donate_controller extends Controller
         $ngoResponse = $this->supabase()
             ->get('ngo_profile?select=*');
 
-        if (!$ngoResponse->successful()) {
-
-        }
-
-        $ngos = $ngoResponse->json();
+        $ngos = $ngoResponse->successful() && is_array($ngoResponse->json())
+            ? $ngoResponse->json()
+            : [];
 
         $accountResponse = $this->supabase()
             ->get('bank_accounts?select=*');
 
-        if (!$accountResponse->successful()) {
-
-        }
-
-        $bankAccounts = $accountResponse->json();
+        $bankAccounts = $accountResponse->successful() && is_array($accountResponse->json())
+            ? $accountResponse->json()
+            : [];
 
         foreach ($ngos as &$ngo) {
 
@@ -50,40 +46,32 @@ class donate_controller extends Controller
         }
         unset($ngo);
 
-            $logoIds = array_filter(
-                array_map(
-                    fn ($ngo) => $ngo['logo'] ?? null,
-                    $ngos
-                )
-            );
-
         $logoMap = [];
+        $ngoIds = array_filter(array_column($ngos, 'id'));
 
-        if (!empty($logoIds)) {
-
-            $ids = implode(',', $logoIds);
+        if (!empty($ngoIds)) {
 
             $mediaResponse = $this->supabase()
                 ->get(
-                    'media_table?select=id,path'
-                    . '&id=in.(' . $ids . ')'
+                    'media_table?select=key_id,path'
                     . '&type=eq.NGO_LOGO'
+                    . '&key_id=in.(' . implode(',', $ngoIds) . ')'
+                    . '&order=id.desc'
                 );
 
             if ($mediaResponse->successful()) {
 
-                foreach ($mediaResponse->json() as $media) {
-                    $logoMap[$media['id']] = $media['path'];
+                foreach (($mediaResponse->json() ?? []) as $media) {
+                    if (isset($media['key_id'], $media['path'])
+                        && !isset($logoMap[$media['key_id']])) {
+                        $logoMap[$media['key_id']] = $media['path'];
+                    }
                 }
             }
         }
 
         foreach ($ngos as &$ngo) {
-            $logoId = $ngo['logo'] ?? null;
-
-            $ngo['logo_url'] = $logoId
-                ? ($logoMap[$logoId] ?? null)
-                : null;
+            $ngo['logo_url'] = $logoMap[$ngo['id']] ?? null;
         }
         unset($ngo);
 

@@ -1,4 +1,3 @@
-
 <div
     id="profileModal"
     data-profile-url="{{ route('profile.show') }}"
@@ -10,7 +9,6 @@
                max-h-[90vh] flex flex-col overflow-hidden"
     >
 
-        <!-- HEADER -->
         <div class="flex justify-between items-center px-6 py-5 border-b border-gray-100 shrink-0">
             <div>
                 <h2 class="text-xl font-bold text-[#0e243a]">
@@ -33,10 +31,8 @@
             </button>
         </div>
 
-        <!-- SCROLLABLE CONTENT -->
         <div class="overflow-y-auto flex-1">
 
-            <!-- PROFILE FORM -->
             <form
                 id="profileForm"
                 action="{{ route('profile.update') }}"
@@ -49,7 +45,6 @@
 
                 <div class="p-6">
 
-                    <!-- PROFILE PICTURE -->
                     <div class="flex flex-col items-center mb-8">
 
                         <div class="relative">
@@ -91,16 +86,15 @@
                             type="file"
                             id="profilePictureInput"
                             name="profile_picture"
-                            accept="image/png,image/jpeg,image/webp"
+                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                             class="hidden"
                         >
 
                         <p class="text-xs text-gray-400 mt-3">
-                            JPG, PNG, or WEBP · Maximum 2MB
+                            Images only: JPG, JPEG, or PNG · Maximum 2MB
                         </p>
                     </div>
 
-                    <!-- PERSONAL INFORMATION -->
                     <div class="mb-2">
 
                         <div class="mb-5">
@@ -114,7 +108,6 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5">
 
-                            <!-- FIRST NAME -->
                             <div>
                                 <label
                                     for="profileFirstName"
@@ -137,7 +130,6 @@
                                 >
                             </div>
 
-                            <!-- LAST NAME -->
                             <div>
                                 <label
                                     for="profileLastName"
@@ -160,7 +152,6 @@
                                 >
                             </div>
 
-                            <!-- EMAIL -->
                             <div>
                                 <label
                                     for="profileEmail"
@@ -183,7 +174,6 @@
                                 >
                             </div>
 
-                            <!-- CONTACT NUMBER -->
                             <div>
                                 <label
                                     for="profileContactNumber"
@@ -205,7 +195,6 @@
                                 >
                             </div>
 
-                            <!-- BIRTH DATE -->
                             <div>
                                 <label
                                     for="profileBirthDate"
@@ -218,7 +207,7 @@
                                     type="date"
                                     id="profileBirthDate"
                                     name="birth_date"
-                                    max="{{ now()->subYears(18)->format('Y-m-d') }}"
+                                    max="{{ now('Asia/Manila')->subYearsNoOverflow(18)->format('Y-m-d') }}"
                                     value="{{ old('birth_date', session('birth_date', '')) }}"
                                     class="w-full border border-gray-300 rounded-lg
                                            px-4 py-3 text-sm text-gray-700
@@ -228,7 +217,6 @@
                                 >
                             </div>
 
-                            <!-- ADDRESS -->
                             <div>
                                 <label
                                     for="profileAddress"
@@ -255,7 +243,6 @@
                     </div>
                 </div>
 
-                <!-- PROFILE FORM FOOTER -->
                 <div class="flex justify-end gap-3 px-6 py-4
                             bg-gray-50 border-t border-gray-100">
 
@@ -282,7 +269,6 @@
                 </div>
             </form>
 
-            <!-- ACCOUNT SECURITY -->
             <div class="px-6 py-6">
 
                 <div class="rounded-xl border border-gray-200 bg-gray-50 p-5">
@@ -344,5 +330,5 @@
 
         </div>
     </div>
-    
+
 </div>
