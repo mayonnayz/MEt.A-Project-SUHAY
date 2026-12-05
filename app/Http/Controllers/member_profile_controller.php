@@ -448,12 +448,10 @@ class member_profile_controller extends Controller
                         'current_password' =>
                             'Your current password is incorrect.'
                     ])
-                    ->withInput();
+                    ->with('error', 'Your current password is incorrect.');
             }
 
-            $newPasswordHash = Hash::make(
-                $validated['new_password']
-            );
+            $newPassword = $validated['new_password'];
 
             $updateResponse = Http::withHeaders(
                 array_merge($this->supabaseHeaders(), [
@@ -465,7 +463,7 @@ class member_profile_controller extends Controller
                 urlencode($accountId) .
                 '&select=id',
                 [
-                    'password' => $newPasswordHash
+                    'password' => $newPassword
                 ]
             );
 
@@ -487,14 +485,15 @@ class member_profile_controller extends Controller
 
             $request->session()->regenerate();
 
-            return back()->with(
-                'password_success',
-                'Your password has been changed successfully.'
-            );
+            return back()
+                ->with('password_success', 'Your password has been changed successfully.')
+                ->with('success', 'Your password has been changed successfully.');
 
         } catch (ValidationException $e) {
 
-            throw $e;
+            return back()
+                ->withErrors($e->errors())
+                ->with('error', collect($e->errors())->flatten()->first());
 
         } catch (\Throwable $e) {
 
