@@ -163,7 +163,6 @@ class login_controller extends Controller
             $submittedPassword = $request->password;
 
             $isValidPassword = false;
-            $isLegacyPassword = false;
 
             try {
                 $isValidPassword = Hash::check(
@@ -175,12 +174,10 @@ class login_controller extends Controller
             }
 
             if (!$isValidPassword) {
-                $isLegacyPassword = hash_equals(
+                $isValidPassword = hash_equals(
                     $storedPassword,
                     $submittedPassword
                 );
-
-                $isValidPassword = $isLegacyPassword;
             }
 
             if (!$isValidPassword) {
@@ -195,29 +192,6 @@ class login_controller extends Controller
                     'error',
                     'Your account is inactive. Please contact admin.'
                 );
-            }
-
-            if ($isLegacyPassword) {
-                $newHash = Hash::make($submittedPassword);
-
-                $upgradeResponse = Http::withHeaders(
-                    array_merge($headers, [
-                        'Prefer' => 'return=minimal'
-                    ])
-                )->patch(
-                    $baseUrl . 'accounts?id=eq.' .
-                    urlencode($user['id']),
-                    [
-                        'password' => $newHash
-                    ]
-                );
-
-                if (!$upgradeResponse->successful()) {
-                    Log::error('Legacy password upgrade failed.', [
-                        'account_id' => $user['id'],
-                        'status' => $upgradeResponse->status()
-                    ]);
-                }
             }
 
             $accountId = $user['id'];
@@ -281,6 +255,11 @@ class login_controller extends Controller
                 'user_id' => $accountId,
                 'user_name' => $user['first_name'] . ' ' . $user['last_name'],
                 'user_email' => $user['email'],
+                'first_name' => $user['first_name'] ?? '',
+                'last_name' => $user['last_name'] ?? '',
+                'address' => $user['address'] ?? '',
+                'birth_date' => $user['birth_date'] ?? '',
+                'contact_number' => $user['contact_number'] ?? '',
                 'role' => $user['roles'],
                 'ngo_id' => $ngoId,
                 'ngo_logo' => $ngoLogoUrl,
