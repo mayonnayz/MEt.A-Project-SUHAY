@@ -389,6 +389,96 @@ public function volunteerPage()
 }
 
 
+
+public function assignments(Request $request)
+{
+    $ngoId = $this->getNgoIdOrNull();
+
+    // Fetch events belonging to the logged-in NGO
+    $eventsResponse = $this->supabase()->get(
+        env('SUPABASE_URL') . '/rest/v1/volunteer_events',
+        [
+            'select' => 'id,name,description,status,date,ngo_id',
+            'ngo_id' => $ngoId ? "eq.$ngoId" : null,
+            'order' => 'date.desc',
+        ]
+    );
+
+    if ($eventsResponse->failed()) {
+        \Illuminate\Support\Facades\Log::error(
+            'Failed to fetch assignment events.',
+            ['response' => $eventsResponse->body()]
+        );
+
+        abort(500, 'Unable to retrieve events.');
+    }
+
+    $events = collect($eventsResponse->json());
+
+    // Fetch volunteer assignments
+    $assignmentsResponse = $this->supabase()->get(
+        env('SUPABASE_URL') . '/rest/v1/volunteer_assignments',
+        [
+            'select' => 'account_id,activity_id',
+        ]
+    );
+
+    if ($assignmentsResponse->failed()) {
+        \Illuminate\Support\Facades\Log::error(
+            'Failed to fetch volunteer assignments.',
+            ['response' => $assignmentsResponse->body()]
+        );
+
+        abort(500, 'Unable to retrieve volunteer assignments.');
+    }
+
+    $assignments = collect($assignmentsResponse->json());
+
+    // Fetch activities
+    $activitiesResponse = $this->supabase()->get(
+        env('SUPABASE_URL') . '/rest/v1/volunteer_activities',
+        [
+            'select' => 'id,volunteer_event_id',
+        ]
+    );
+
+    if ($activitiesResponse->failed()) {
+        \Illuminate\Support\Facades\Log::error(
+            'Failed to fetch volunteer activities.',
+            ['response' => $activitiesResponse->body()]
+        );
+
+        abort(500, 'Unable to retrieve volunteer activities.');
+    }
+
+    $activities = collect($activitiesResponse->json());
+
+    // Calculate unique volunteers assigned per event
+    $events = $events->map(function ($event) use ($assignments, $activities) {
+
+        $eventId = $event['id'];
+
+        $eventActivityIds = $activities
+            ->where('volunteer_event_id', $eventId)
+            ->pluck('id');
+
+        $volunteerCount = $assignments
+            ->filter(function ($assignment) use ($eventActivityIds) {
+                return $eventActivityIds->contains($assignment['activity_id']);
+            })
+            ->pluck('account_id')
+            ->unique()
+            ->count();
+
+        $event['volunteer_count'] = $volunteerCount;
+
+        return $event;
+    });
+
+    return view('assignments', compact('events'));
+}
+
+
 public function getActivities($eventId)
 {
     // First, verify that the event is still upcoming.

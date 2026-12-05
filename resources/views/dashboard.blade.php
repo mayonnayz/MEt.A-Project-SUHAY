@@ -835,7 +835,7 @@
                                 <span
                                     class="text-blue-600"
                                 >
-                                    V
+                                    A
                                 </span>
 
                             @elseif($activity->type === 'donation')
@@ -868,22 +868,24 @@
                                 {{ $activity->description }}
                             </p>
 
-                         <p
-                            class="text-xs text-gray-400 activity-time"
-                            data-date="{{ $activity->date
-                                ? \Carbon\Carbon::parse($activity->date, 'UTC')
-                                    ->setTimezone('Asia/Manila')
-                                    ->toIso8601String()
-                                : ''
-                            }}"
-                        >
-                            {{ $activity->date
-                                ? \Carbon\Carbon::parse($activity->date, 'UTC')
-                                    ->setTimezone('Asia/Manila')
-                                    ->diffForHumans()
-                                : 'No date'
-                            }}
-                        </p>
+                               <p class="text-xs text-gray-400 activity-time">
+                                    @if($activity->date)
+                                        @php
+                                            $activityDate = \Carbon\Carbon::parse($activity->date)->startOfDay();
+                                            $today = \Carbon\Carbon::today('Asia/Manila');
+                                        @endphp
+
+                                        @if($activityDate->toDateString() === $today->toDateString())
+                                            Today
+                                        @elseif($activityDate->toDateString() === $today->copy()->subDay()->toDateString())
+                                            Yesterday
+                                        @else
+                                            {{ $activityDate->format('M d, Y') }}
+                                        @endif
+                                    @else
+                                        No date
+                                    @endif
+                                </p>
 
                         </div>
 

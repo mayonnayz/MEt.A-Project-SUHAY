@@ -444,7 +444,7 @@ $monthlyDonations = $donations
             })
             ->values();
 
-        $recentActivities = collect();
+       $recentActivities = collect();
 
         foreach ($recentApplications as $application) {
             $statusText = match ((int) $application->status) {
@@ -480,7 +480,9 @@ $monthlyDonations = $donations
 
         $recentActivities = $recentActivities
             ->sortByDesc(function ($activity) {
-                return $activity->date ?? '';
+                return $activity->date
+                    ? Carbon::parse($activity->date)->format('Y-m-d')
+                    : '';
             })
             ->take(5)
             ->values();
