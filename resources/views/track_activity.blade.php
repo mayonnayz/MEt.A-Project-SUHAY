@@ -96,11 +96,6 @@
                     class="px-4 py-2 rounded-xl border flex-1">
 
             </div>
-
-            <button onclick="openLogActivityModal()"
-                class="ml-4 bg-[#f2c94c] px-6 py-2 rounded-full font-semibold">
-                + Log Activity
-            </button>
         </div>
 
 <!-- Table -->

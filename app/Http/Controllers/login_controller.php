@@ -11,12 +11,6 @@ use Illuminate\Validation\Rules\Password;
 
 class login_controller extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | SUPABASE HELPERS
-    |--------------------------------------------------------------------------
-    */
-
     private function supabaseUrl()
     {
         return rtrim(env('SUPABASE_URL'), '/') . '/rest/v1/';
@@ -33,12 +27,6 @@ class login_controller extends Controller
             'Accept' => 'application/json',
         ];
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | SIGNUP
-    |--------------------------------------------------------------------------
-    */
 
     public function signup(Request $request)
     {
@@ -60,13 +48,6 @@ class login_controller extends Controller
         ]);
 
         try {
-
-            /*
-            |--------------------------------------------------------------------------
-            | CHECK EXISTING EMAIL
-            |--------------------------------------------------------------------------
-            */
-
             $existingUser = Http::withHeaders($this->supabaseHeaders())
                 ->get($this->supabaseUrl() . 'accounts', [
                     'email' => 'eq.' . $validated['email'],
@@ -87,12 +68,6 @@ class login_controller extends Controller
                     );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | CREATE ACCOUNT
-            |--------------------------------------------------------------------------
-            */
-
             $response = Http::withHeaders(
                 array_merge($this->supabaseHeaders(), [
                     'Prefer' => 'return=minimal'
@@ -103,13 +78,8 @@ class login_controller extends Controller
                     'first_name' => $validated['first_name'],
                     'last_name' => $validated['last_name'],
                     'email' => $validated['email'],
-
-                    // Always store a hashed password.
                     'password' => Hash::make($validated['password']),
-
-                    // Correct database column is roles, not role.
                     'roles' => 3,
-
                     'status' => 1,
                     'ngo_id' => null,
                     'address' => $validated['address'],
@@ -119,7 +89,6 @@ class login_controller extends Controller
             );
 
             if (!$response->successful()) {
-
                 Log::error('Signup failed.', [
                     'status' => $response->status()
                 ]);
@@ -134,11 +103,8 @@ class login_controller extends Controller
                 );
 
         } catch (ValidationException $e) {
-
             throw $e;
-
         } catch (\Throwable $e) {
-
             Log::error('Signup error.', [
                 'message' => $e->getMessage()
             ]);
@@ -152,12 +118,6 @@ class login_controller extends Controller
         }
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | LOGIN
-    |--------------------------------------------------------------------------
-    */
-
     public function login(Request $request)
     {
         $request->validate([
@@ -166,15 +126,8 @@ class login_controller extends Controller
         ]);
 
         try {
-
             $baseUrl = $this->supabaseUrl();
             $headers = $this->supabaseHeaders();
-
-            /*
-            |--------------------------------------------------------------------------
-            | RETRIEVE ACCOUNT
-            |--------------------------------------------------------------------------
-            */
 
             $response = Http::withHeaders($headers)->get(
                 $baseUrl . 'accounts',
@@ -186,7 +139,6 @@ class login_controller extends Controller
             );
 
             if (!$response->successful()) {
-
                 Log::error('Login account retrieval failed.', [
                     'status' => $response->status()
                 ]);
@@ -207,19 +159,11 @@ class login_controller extends Controller
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | VERIFY PASSWORD
-            |--------------------------------------------------------------------------
-            */
-
             $storedPassword = (string) $user['password'];
             $submittedPassword = $request->password;
 
             $isValidPassword = false;
-            $isLegacyPassword = false;
 
-            // Verify Laravel hashed passwords first.
             try {
                 $isValidPassword = Hash::check(
                     $submittedPassword,
@@ -229,15 +173,11 @@ class login_controller extends Controller
                 $isValidPassword = false;
             }
 
-            // Temporary compatibility for existing plaintext accounts.
             if (!$isValidPassword) {
-
-                $isLegacyPassword = hash_equals(
+                $isValidPassword = hash_equals(
                     $storedPassword,
                     $submittedPassword
                 );
-
-                $isValidPassword = $isLegacyPassword;
             }
 
             if (!$isValidPassword) {
@@ -247,12 +187,6 @@ class login_controller extends Controller
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | CHECK ACCOUNT STATUS
-            |--------------------------------------------------------------------------
-            */
-
             if ((int) ($user['status'] ?? 0) !== 1) {
                 return back()->with(
                     'error',
@@ -260,51 +194,8 @@ class login_controller extends Controller
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | AUTOMATICALLY UPGRADE LEGACY PLAINTEXT PASSWORD
-            |--------------------------------------------------------------------------
-            */
-
-            if ($isLegacyPassword) {
-
-                $newHash = Hash::make($submittedPassword);
-
-                $upgradeResponse = Http::withHeaders(
-                    array_merge($headers, [
-                        'Prefer' => 'return=minimal'
-                    ])
-                )->patch(
-                    $baseUrl . 'accounts?id=eq.' .
-                    urlencode($user['id']),
-                    [
-                        'password' => $newHash
-                    ]
-                );
-
-                if (!$upgradeResponse->successful()) {
-
-                    Log::error('Legacy password upgrade failed.', [
-                        'account_id' => $user['id'],
-                        'status' => $upgradeResponse->status()
-                    ]);
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | GET ACCOUNT INFORMATION
-            |--------------------------------------------------------------------------
-            */
-
             $accountId = $user['id'];
             $ngoId = $user['ngo_id'] ?? null;
-
-            /*
-            |--------------------------------------------------------------------------
-            | GET PROFILE PICTURE
-            |--------------------------------------------------------------------------
-            */
 
             $profilePicture = null;
 
@@ -323,16 +214,9 @@ class login_controller extends Controller
                 $profilePicture = $profileMedia[0]['path'] ?? null;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | GET NGO LOGO
-            |--------------------------------------------------------------------------
-            */
-
             $ngoLogoUrl = null;
 
             if ($ngoId !== null) {
-
                 $ngoResponse = Http::withHeaders($headers)->get(
                     $baseUrl . 'ngo_profile',
                     [
@@ -343,12 +227,10 @@ class login_controller extends Controller
                 );
 
                 if ($ngoResponse->successful()) {
-
                     $ngoData = $ngoResponse->json();
                     $logoId = $ngoData[0]['logo'] ?? null;
 
                     if ($logoId !== null) {
-
                         $mediaResponse = Http::withHeaders($headers)->get(
                             $baseUrl . 'media_table',
                             [
@@ -367,40 +249,31 @@ class login_controller extends Controller
                 }
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | REGENERATE SESSION AND SAVE ACCOUNT DATA
-            |--------------------------------------------------------------------------
-            */
-
             $request->session()->regenerate();
 
             session([
                 'user_id' => $accountId,
                 'user_name' => $user['first_name'] . ' ' . $user['last_name'],
                 'user_email' => $user['email'],
+                'first_name' => $user['first_name'] ?? '',
+                'last_name' => $user['last_name'] ?? '',
+                'address' => $user['address'] ?? '',
+                'birth_date' => $user['birth_date'] ?? '',
+                'contact_number' => $user['contact_number'] ?? '',
                 'role' => $user['roles'],
                 'ngo_id' => $ngoId,
                 'ngo_logo' => $ngoLogoUrl,
                 'profile_picture' => $profilePicture,
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | REDIRECT BASED ON ROLE
-            |--------------------------------------------------------------------------
-            */
-
             return match ((int) $user['roles']) {
                 0, 1, 2 => redirect()->route('sm.dashboard'),
                 3 => redirect('/volunteer/dashboard'),
-
                 default => redirect()->route('login.page')
                     ->with('error', 'Invalid account role.'),
             };
 
         } catch (\Throwable $e) {
-
             Log::error('Login error.', [
                 'message' => $e->getMessage()
             ]);
@@ -411,12 +284,6 @@ class login_controller extends Controller
             );
         }
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | LOGOUT
-    |--------------------------------------------------------------------------
-    */
 
     public function logout(Request $request)
     {
